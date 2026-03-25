@@ -18,7 +18,7 @@ What makes Pal, a context agent, different is the execution loop, designed for r
 4. **Act** through tool calls.
 5. **Learn** so the next request is better.
 
-Built with [Agno](https://docs.agno.com).
+Built with [Agno](https://docs.agno.com/?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs).
 
 ## Quick Start
 
@@ -45,7 +45,7 @@ Confirm Pal is running at [http://localhost:8000/docs](http://localhost:8000/doc
 
 ### Connect to the Web UI
 
-1. Open [os.agno.com](https://os.agno.com) and login
+1. Open [os.agno.com](https://os.agno.com/?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=agentos) and login
 2. Add OS → Local → `http://localhost:8000`
 3. Click "Connect"
 
@@ -412,5 +412,5 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 
 ## Links
 
-- [Agno Docs](https://docs.agno.com)
-- [AgentOS Docs](https://docs.agno.com/agent-os/introduction)
+- [Agno Docs](https://docs.agno.com/?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
+- [AgentOS Docs](https://docs.agno.com/agent-os/introduction?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
