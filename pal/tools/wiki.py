@@ -60,10 +60,18 @@ def create_wiki_tools(wiki_dir: Path):
         state_path = wiki_dir / ".state.json"
         if state_path.exists():
             return state_path.read_text()
-        return json.dumps({"last_compiled": None, "article_count": 0, "source_count": 0, "output_count": 0, "last_lint": None})
+        return json.dumps(
+            {"last_compiled": None, "article_count": 0, "source_count": 0, "output_count": 0, "last_lint": None}
+        )
 
     @tool
-    def update_wiki_state(article_count: int | None = None, source_count: int | None = None, output_count: int | None = None, mark_compiled: bool = False, mark_linted: bool = False) -> str:
+    def update_wiki_state(
+        article_count: int | None = None,
+        source_count: int | None = None,
+        output_count: int | None = None,
+        mark_compiled: bool = False,
+        mark_linted: bool = False,
+    ) -> str:
         """Update the wiki state after compilation or linting.
 
         Args:

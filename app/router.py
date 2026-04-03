@@ -1,11 +1,10 @@
 """Custom API routes for Pal."""
 
+from agno.os.auth import get_authentication_dependency
+from agno.os.settings import AgnoAPISettings
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-
-from agno.os.auth import get_authentication_dependency
-from agno.os.settings import AgnoAPISettings
 
 
 class ContextReloadRequest(BaseModel):
@@ -80,16 +79,21 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
         if body.text:
             file_path.write_text(frontmatter + body.text + "\n")
         else:
-            file_path.write_text(frontmatter + f"Source: {body.url}\n\n*(Content pending — use web research to fetch and update this file.)*\n")
+            file_path.write_text(
+                frontmatter
+                + f"Source: {body.url}\n\n*(Content pending — use web research to fetch and update this file.)*\n"
+            )
 
         manifest = _read_manifest(raw_dir)
-        manifest.append({
-            "file": filename,
-            "title": body.title,
-            "source": source,
-            "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "compiled": False,
-        })
+        manifest.append(
+            {
+                "file": filename,
+                "title": body.title,
+                "source": source,
+                "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "compiled": False,
+            }
+        )
         _write_manifest(raw_dir, manifest)
 
         return {"status": "ingested", "file": filename, "source": source}

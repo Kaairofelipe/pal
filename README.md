@@ -1,18 +1,20 @@
-# Pal (Personal knowledge Agent that Learns)
+# Pal (Personal Agent that Learns)
 
-Pal is a Personal knowledge Agent that Learns how you work by building a compounding knowledge base.
+Pal is a Personal Agent that Learns how you work by building a compounding knowledge base.
 
-Raw data goes in, a structured wiki comes out. Every interaction compounds. Pal writes and maintains the wiki — you read it, query it, and feed it.
+You feed it raw data, and Pal gives you a structured wiki that you can read, query and manage. You chat with Pal using Slack, the terminal or the UI.
 
-Chat with Pal using Slack, the terminal or the AgentOS UI. It navigates a set of heterogeneous sources to gather context:
+When you ask a question, Pal navigates a set of heterogeneous sources to gather context:
 
-1. A **knowledge base** with raw ingested sources and a compiled wiki of concept articles.
+1. A knowledge base with raw ingested sources and a compiled wiki of concept articles.
 2. A local file system with preferences, voice guidelines, and templates.
 3. Tools like Gmail, Google Calendar, and Slack.
 4. Self-maintained PostgreSQL database for structured data (notes, people, projects, decisions).
 5. The web via Exa search.
 
-Each source keeps its native query interface. A learning loop ties it together: every interaction improves the next one.
+When you give Pal a new source document, it ingests the raw material, then compiles it into the wiki — extracting concepts, writing summaries, linking related articles, and updating the main index. The wiki grows whether you're actively using Pal or not: scheduled tasks compile new sources daily and run weekly health checks to find gaps, contradictions, and stale articles.
+
+Each source keeps its native query interface. Databases get queried with SQL. Email gets queried by sender and date. Files get navigated by directory structure. The wiki gets navigated by its index. A learning loop ties it together: every interaction improves the next one.
 
 Built with [Agno](https://docs.agno.com?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs).
 

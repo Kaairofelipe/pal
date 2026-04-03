@@ -9,16 +9,15 @@ authors = [{ name = "Agno", email = "hello@agno.com" }]
 
 dependencies = [
   "agno[os]",
-  "fastapi[standard]",
+  "aiohttp",
+  "google-api-python-client",
+  "google-auth-oauthlib",
+  "google-auth",
+  "mcp",
   "openai",
   "pgvector",
   "psycopg[binary]",
-  "mcp",
-  "google-auth",
-  "google-auth-oauthlib",
-  "google-api-python-client",
   "slack-sdk",
-  "aiohttp",
 ]
 
 [project.optional-dependencies]

@@ -34,7 +34,7 @@ def _build_frontmatter(title: str, source: str, tags: list[str], doc_type: str) 
     tag_str = ", ".join(tags) if tags else ""
     return (
         f"---\n"
-        f"title: \"{title}\"\n"
+        f'title: "{title}"\n'
         f"source: {source}\n"
         f"ingested: {now}\n"
         f"tags: [{tag_str}]\n"
@@ -77,24 +77,30 @@ def create_ingest_tools(raw_dir: Path):
         file_path = raw_dir / filename
 
         frontmatter = _build_frontmatter(title, url, tags or [], doc_type)
-        content = frontmatter + f"Source: {url}\n\n*(Content pending — use web research to fetch and update this file.)*\n"
+        content = (
+            frontmatter + f"Source: {url}\n\n*(Content pending — use web research to fetch and update this file.)*\n"
+        )
         file_path.write_text(content)
 
         # Update manifest
         manifest = _read_manifest(raw_dir)
-        manifest.append({
-            "file": filename,
-            "title": title,
-            "source": url,
-            "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "compiled": False,
-        })
+        manifest.append(
+            {
+                "file": filename,
+                "title": title,
+                "source": url,
+                "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "compiled": False,
+            }
+        )
         _write_manifest(raw_dir, manifest)
 
         return f"Ingested URL stub: {filename}. Fetch content via web research and update the file."
 
     @tool
-    def ingest_text(title: str, content: str, source: str = "user", tags: list[str] | None = None, doc_type: str = "notes") -> str:
+    def ingest_text(
+        title: str, content: str, source: str = "user", tags: list[str] | None = None, doc_type: str = "notes"
+    ) -> str:
         """Ingest text content into the knowledge base raw/ directory.
 
         Saves text as a markdown file with YAML frontmatter in context/raw/.
@@ -120,13 +126,15 @@ def create_ingest_tools(raw_dir: Path):
 
         # Update manifest
         manifest = _read_manifest(raw_dir)
-        manifest.append({
-            "file": filename,
-            "title": title,
-            "source": source,
-            "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "compiled": False,
-        })
+        manifest.append(
+            {
+                "file": filename,
+                "title": title,
+                "source": source,
+                "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "compiled": False,
+            }
+        )
         _write_manifest(raw_dir, manifest)
 
         return f"Ingested: {filename} ({len(content)} chars)"
