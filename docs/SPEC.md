@@ -240,7 +240,7 @@ Requires: `GITHUB_ACCESS_TOKEN` (fine-grained PAT with Contents RW) and `PAL_REP
 
 ## Startup
 
-All 8 scheduled tasks register at startup via a lifespan context manager in `app/main.py` (idempotent, `if_exists="update"`). The `tasks/*.py` scripts are reference implementations only — they do not need to be run separately.
+All 8 scheduled tasks register at startup via a lifespan context manager in `app/main.py` (idempotent, `if_exists="update"`).
 
 Production authorization is enabled when `RUNTIME_ENV=prd` via `authorization=runtime_env == "prd"` on AgentOS. This requires a `JWT_VERIFICATION_KEY` from os.agno.com.
 

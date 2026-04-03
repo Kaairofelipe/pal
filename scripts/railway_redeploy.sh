@@ -2,28 +2,35 @@
 
 ############################################################################
 #
-#    Redeploy Pal on Railway
+#    Agno Railway Redeploy
 #
 #    Usage: ./scripts/railway_redeploy.sh
 #
-#    Use this for code updates after initial provisioning (railway_up.sh).
-#    Does NOT re-provision the database or change environment variables.
-#    For env var updates, use railway_env.sh first.
+#    Redeploys the pal app service to an existing Railway project.
+#    Run ./scripts/railway_up.sh first for initial provisioning.
 #
 ############################################################################
 
 set -e
 
-BOLD='\033[1m'
+# Colors
 DIM='\033[2m'
+BOLD='\033[1m'
 NC='\033[0m'
 
+# Preflight
 if ! command -v railway &> /dev/null; then
     echo "Railway CLI not found. Install: https://docs.railway.app/guides/cli"
     exit 1
 fi
 
-echo -e "${BOLD}Redeploying Pal...${NC}"
+if ! railway status &> /dev/null; then
+    echo "Not linked to a Railway project. Run ./scripts/railway_up.sh first."
+    exit 1
+fi
+
+echo ""
+echo -e "${BOLD}Redeploying pal...${NC}"
 echo ""
 railway up --service pal -d
 

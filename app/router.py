@@ -105,7 +105,9 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
         from pal.tools.git import _run_git
 
         if not GIT_SYNC_ENABLED:
-            return JSONResponse(content={"error": "Git sync not configured. Set GITHUB_ACCESS_TOKEN and PAL_REPO_URL."}, status_code=400)
+            return JSONResponse(
+                content={"error": "Git sync not configured. Set GITHUB_ACCESS_TOKEN and PAL_REPO_URL."}, status_code=400
+            )
 
         ok, out = _run_git(["pull", "--rebase", "--autostash"])
         return {"status": "ok" if ok else "error", "output": out}

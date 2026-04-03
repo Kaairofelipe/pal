@@ -163,7 +163,7 @@ The Slack interface is registered conditionally in `app/main.py` — only when b
 
 ### Slack Channel for Scheduled Tasks
 
-Scheduled tasks (daily briefing, inbox digest, weekly review, learning summary, wiki compile/lint) post results to `#pal-updates` by default. Create this channel in your workspace, or update the channel name in the task prompts under `tasks/`.
+Scheduled tasks (daily briefing, inbox digest, weekly review, learning summary, wiki compile/lint) post results to `#pal-updates` by default. Create this channel in your workspace, or update the channel name in the task prompts in `app/main.py` (`_register_schedules`).
 
 ### SlackTools vs Slack Interface
 
