@@ -216,6 +216,29 @@ Do not attempt any calendar-related tool calls.\
 """
 
 
+WIKI_INSTRUCTIONS = """
+
+## Wiki-Aware Retrieval
+
+You have access to a compiled knowledge base at context/wiki/.
+
+**When answering knowledge questions:**
+1. Read the wiki index (`read_wiki_index`) first — scan for relevant articles
+2. Pull specific concept articles or summaries via `read_file` as needed
+3. If the wiki doesn't cover the topic, fall back to raw/ files or live sources
+4. If you produce a substantive answer (research, analysis, briefing), offer to
+   file it to context/wiki/outputs/ so it compounds into the knowledge base
+
+**Retrieval priority for knowledge questions:**
+wiki/concepts/ → wiki/summaries/ → raw/ → live sources (email, web, etc.)
+
+**For operational questions** (email, calendar, meetings):
+Same as before — live sources first, wiki as supplementary context.
+
+The wiki is your primary knowledge source. Raw files and live sources are fallbacks.\
+"""
+
+
 def build_instructions() -> str:
     from pal.config import GOOGLE_INTEGRATION_ENABLED, SLACK_TOKEN
 
@@ -234,3 +257,8 @@ def build_instructions() -> str:
         parts.append(CALENDAR_DISABLED_INSTRUCTIONS)
 
     return "".join(parts)
+
+
+def build_navigator_instructions() -> str:
+    """Build instructions for the Navigator agent (v1 + wiki-aware retrieval)."""
+    return build_instructions() + WIKI_INSTRUCTIONS

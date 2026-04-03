@@ -1,96 +1,113 @@
 # Pal
 
-A personal context-agent that learns how you work. Navigates heterogeneous data sources — files, email, calendar, SQL, and web — using each source's native query interface. A learning loop ties it together: every interaction improves the next one.
+A personal knowledge agent that learns how you work and builds a compounding knowledge base. Navigates heterogeneous data sources using native query interfaces. Raw data goes in, a structured wiki comes out, and every interaction compounds.
 
 The canonical specification is `docs/SPEC.md`. All other documentation derives from it.
 
 ## Architecture
 
-- Agent definition: `pal/agent.py` (Pal agent, single agent with dynamic instructions)
+- Team definition: `pal/agent.py` (Pal team leader, Coordinate mode)
+- Member agents: `pal/agents/navigator.py` (Navigator), `pal/agents/researcher.py` (Researcher), `pal/agents/compiler.py` (Compiler), `pal/agents/linter.py` (Linter)
+- Shared settings: `pal/agents/settings.py` (DB, knowledge bases)
 - Config: `pal/config.py` (all env var reads and feature flags)
-- Instructions: `pal/instructions.py` (prompt strings + `build_instructions()`)
-- Tools: `pal/tools.py` (custom tools + `build_tools()`)
-- Paths: `pal/paths.py` (shared path constants)
+- Instructions: `pal/instructions.py` (prompt strings + builders)
+- Tools: `pal/tools/` (knowledge, ingest, wiki, build)
 - API server: `app/main.py` (FastAPI + AgentOS + optional Slack interface)
-- Custom router: `app/router.py` (`/context/reload` endpoint)
+- Custom router: `app/router.py` (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest)
 - Database: PostgreSQL + pgvector (knowledge, learnings, user data, sessions)
 
-## Agent Structure
+## Team Structure
 
 ```
-Pal (Agent, gpt-5.4)
-├── SQLTools         → pal_* tables (notes, people, projects, decisions)
-├── FileTools        → context/ directory (read/write, no delete)
-├── MCPTools         → Exa web search (always on)
-├── update_knowledge → custom tool for pal_knowledge metadata
-├── SlackTools       → Slack channels (conditional, requires SLACK_TOKEN)
-├── GmailTools       → email search/read/draft (conditional, requires Google vars)
-└── CalendarTools    → calendar view/create/update (conditional, requires Google vars)
+Pal (Team, Coordinate, gpt-5.4)
+├── Navigator  — routes queries, reads wiki, handles email/calendar/SQL/files
+├── Researcher — web search, source gathering, writes to raw/
+├── Compiler   — reads raw/, writes wiki articles, maintains index
+├── Linter     — health checks, finds gaps, suggests research
+└── [leader responds directly for greetings/simple questions]
 ```
 
-- **Always-on tools:** SQLTools, FileTools, MCPTools (Exa), update_knowledge
-- **Conditional tools:** SlackTools (SLACK_TOKEN), GmailTools + GoogleCalendarTools (all 3 Google vars)
-- **Dynamic instructions:** Base + Exa (always) + Slack block + Google blocks (enabled/disabled with fallback messages)
+- **Pal (leader):** Triages requests, delegates to specialists, posts to Slack
+- **Navigator:** SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, wiki read tools
+- **Researcher:** FileTools, MCPTools (Exa), update_knowledge, ingest tools (ingest_url, ingest_text, read_manifest)
+- **Compiler:** FileTools, update_knowledge, ingest tools (read_manifest, update_manifest_compiled), wiki tools (read/update index, read/update state)
+- **Linter:** FileTools, MCPTools (Exa), update_knowledge, wiki tools
+
+All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 
 ## Key Concepts
 
-- **Navigation over search:** Each source keeps its native query interface. SQL is queried with SQL. Email by sender/date. Calendar by time range. Files by directory structure. No flattening into a single vector store.
-- **Dual knowledge system:** `pal_knowledge` (metadata routing — where things are) + `pal_learnings` (operational memory — what works). Both use PgVector with hybrid search.
-- **Execution loop:** Classify intent → Recall (knowledge + learnings + files) → Read sources → Act → Learn. Every interaction.
-- **LearningMachine:** Saves retrieval strategies, patterns, corrections. Corrections always win. AGENTIC mode — agent decides what to learn.
-- **Context directory:** `context/` is read on demand via FileTools. Not vector-indexed. Edits reflected immediately.
-- **Context loading:** `context/load_context.py` indexes file metadata (not content) into `pal_knowledge` for routing. Also available via `POST /context/reload`.
-- **Thread-as-session:** Slack thread timestamps = session IDs. Each thread gets its own conversation context.
-- **Governance:** No email sending (draft only). No file deletion. No cross-user data access (user_id scoping). External calendar events require confirmation.
+- **Navigation over search:** Each source keeps its native query interface. No flattening into a single vector store.
+- **Knowledge base pipeline:** Raw data → `context/raw/` → Compiler → `context/wiki/` → Navigator answers questions
+- **Dual knowledge system:** `pal_knowledge` (metadata routing) + `pal_learnings` (operational memory). Both PgVector hybrid search.
+- **Wiki index as routing layer:** Navigator reads `wiki/index.md` first for knowledge questions, then pulls specific articles.
+- **Manifest tracking:** `.manifest.json` in raw/ tracks ingest/compile state. Compiler only processes `compiled: false` entries.
+- **Execution loop:** Classify → Recall → Read → Act → Learn (Navigator inherits v1 loop + wiki awareness)
+- **Thread-as-session:** Slack thread timestamps = session IDs
+- **Governance:** No email sending (draft only). No file deletion. No cross-user data access. External calendar events require confirmation.
 
 ## Structure
 
 ```
 pal/
 ├── app/
-│   ├── main.py              # AgentOS + optional Slack interface + scheduler
-│   ├── router.py            # Custom /context/reload endpoint
+│   ├── main.py              # AgentOS + Slack interface + scheduler
+│   ├── router.py            # /context/reload, /wiki/compile, /wiki/lint, /wiki/ingest
 │   └── config.yaml          # Quick prompts for web UI
 ├── pal/
-│   ├── agent.py             # Pal agent definition
+│   ├── agent.py             # Pal team definition (leader)
 │   ├── config.py            # Environment variables and feature flags
-│   ├── instructions.py      # All instruction strings + build_instructions()
-│   ├── tools.py             # Custom tools + build_tools()
-│   └── paths.py             # Shared path constants
+│   ├── instructions.py      # Instruction strings + builders
+│   ├── paths.py             # Shared path constants
+│   ├── agents/
+│   │   ├── navigator.py     # Navigator agent (v1 ops + wiki Q&A)
+│   │   ├── researcher.py    # Researcher agent (web → raw/)
+│   │   ├── compiler.py      # Compiler agent (raw/ → wiki/)
+│   │   ├── linter.py        # Linter agent (wiki health checks)
+│   │   └── settings.py      # Shared DB, knowledge bases
+│   └── tools/
+│       ├── knowledge.py     # update_knowledge tool
+│       ├── ingest.py        # ingest_url, ingest_text, manifest tools
+│       ├── wiki.py          # wiki index + state tools
+│       └── build.py         # Tool assembly per agent role
 ├── db/
 │   ├── session.py           # PostgreSQL session + knowledge factory
 │   ├── url.py               # Database URL builder
-│   └── __init__.py          # Public exports (get_postgres_db, create_knowledge, etc.)
+│   └── __init__.py          # Public exports
 ├── context/
 │   ├── about-me.md          # User background, goals
-│   ├── preferences.md       # Working style, file conventions, scheduled tasks
+│   ├── preferences.md       # Working style, file conventions
 │   ├── voice/               # Tone guides (email, slack, x, linkedin, document)
-│   ├── templates/           # Document scaffolds (meeting-notes, weekly-review, project-brief)
-│   ├── meetings/            # Saved meeting notes and weekly reviews
-│   ├── projects/            # Project briefs and docs
-│   └── load_context.py      # Index file metadata into pal_knowledge
+│   ├── templates/           # Document scaffolds
+│   ├── meetings/            # Saved meeting notes
+│   ├── projects/            # Project briefs
+│   ├── raw/                 # Ingested source material (articles, papers, notes)
+│   │   └── .manifest.json   # Ingest/compile state tracking
+│   └── wiki/                # LLM-compiled knowledge base
+│       ├── index.md         # Master index with article summaries
+│       ├── concepts/        # One article per concept
+│       ├── summaries/       # One summary per raw document
+│       ├── outputs/         # Filed query results and reports
+│       └── .state.json      # Compile/lint timestamps and counts
 ├── tasks/
-│   ├── daily_briefing.py    # 8 AM weekdays: calendar, emails, priorities
-│   ├── inbox_digest.py      # 12 PM weekdays: morning email summary
-│   ├── weekly_review.py     # 5 PM Friday: weekly review draft
-│   ├── context_refresh.py   # 8 AM daily: re-index context files
-│   └── learning_summary.py  # 10 AM Monday: learning system summary
+│   ├── daily_briefing.py    # 8 AM weekdays
+│   ├── inbox_digest.py      # 12 PM weekdays
+│   ├── weekly_review.py     # 5 PM Friday
+│   ├── context_refresh.py   # 8 AM daily
+│   ├── learning_summary.py  # 10 AM Monday
+│   ├── wiki_compile.py      # 9 AM daily
+│   └── wiki_lint.py         # 8 AM Sunday
 ├── evals/
-│   └── test_load_context.py # Unit tests for context loading
+│   └── test_load_context.py
 ├── docs/
 │   ├── SPEC.md              # Canonical specification
 │   ├── SLACK_CONNECT.md     # Slack app setup guide
 │   ├── GOOGLE_AUTH.md       # Google OAuth setup guide
 │   └── TEST_CASES.md        # Manual test prompts
 ├── scripts/
-│   ├── entrypoint.sh        # Docker entrypoint
-│   ├── google_auth.py       # One-time Google OAuth flow
-│   ├── format.sh            # ruff format + import sorting
-│   ├── validate.sh          # ruff lint + mypy
-│   └── venv_setup.sh        # Virtual environment setup
-├── compose.yaml             # Docker Compose (pal-api + pal-db)
+├── compose.yaml
 ├── Dockerfile
-├── pyproject.toml           # Dependencies (Python 3.12+, uv)
+├── pyproject.toml
 └── requirements.txt
 ```
 
@@ -108,42 +125,41 @@ Connect via web UI (os.agno.com → Add OS → Local → http://localhost:8000),
 2. Configure `.env` (`cp example.env .env`, add `OPENAI_API_KEY`)
 3. Run locally (`docker compose up -d --build`)
 4. Load context metadata (`docker compose exec pal-api python context/load_context.py`)
-5. (Optional) Google OAuth for Gmail + Calendar (`python scripts/google_auth.py` — see docs/GOOGLE_AUTH.md)
+5. (Optional) Google OAuth for Gmail + Calendar (docs/GOOGLE_AUTH.md)
 6. (Optional) Connect to Slack (docs/SLACK_CONNECT.md)
-7. (Optional) Deploy to cloud, secure with JWT_VERIFICATION_KEY from os.agno.com
 
 ## Local Development
 
 ```bash
 ./scripts/venv_setup.sh && source .venv/bin/activate
 docker compose up -d pal-db
-python -m pal.agent  # CLI mode (runs test cases)
+python -m pal.agent  # CLI mode
 ```
 
 ## Commands
 
 ```bash
 ./scripts/venv_setup.sh && source .venv/bin/activate
-./scripts/format.sh                   # Format code
-./scripts/validate.sh                 # Lint + type check
-python -m pal.agent                   # CLI mode
-python context/load_context.py        # Load context metadata
-python context/load_context.py --dry-run   # Preview without writing
-python context/load_context.py --recreate  # Clear and reload
-python -m evals.test_load_context     # Run unit tests
+./scripts/format.sh                # Format code
+./scripts/validate.sh              # Lint + type check
+python -m pal.agent                # CLI mode (runs test cases)
+python context/load_context.py     # Load context metadata
+python -m evals.test_load_context  # Run unit tests
 ```
 
 ## Scheduled Tasks
 
-All times America/New_York. Tasks hit `/agents/pal/runs` (or `/context/reload` for context refresh). Results post to `#pal-updates` on Slack if configured.
+All times America/New_York. Results post to `#pal-updates` on Slack if configured.
 
-| Task | Schedule | Cron |
-|------|----------|------|
-| Context Refresh | Daily 8 AM | `0 8 * * *` |
-| Daily Briefing | Weekdays 8 AM | `0 8 * * 1-5` |
-| Inbox Digest | Weekdays 12 PM | `0 12 * * 1-5` |
-| Learning Summary | Monday 10 AM | `0 10 * * 1` |
-| Weekly Review | Friday 5 PM | `0 17 * * 5` |
+| Task | Schedule | Cron | Endpoint |
+|------|----------|------|----------|
+| Context Refresh | Daily 8 AM | `0 8 * * *` | `/context/reload` |
+| Daily Briefing | Weekdays 8 AM | `0 8 * * 1-5` | `/teams/pal/runs` |
+| Wiki Compile | Daily 9 AM | `0 9 * * *` | `/teams/pal/runs` |
+| Inbox Digest | Weekdays 12 PM | `0 12 * * 1-5` | `/teams/pal/runs` |
+| Learning Summary | Monday 10 AM | `0 10 * * 1` | `/teams/pal/runs` |
+| Weekly Review | Friday 5 PM | `0 17 * * 5` | `/teams/pal/runs` |
+| Wiki Lint | Sunday 8 AM | `0 8 * * 0` | `/teams/pal/runs` |
 
 ## Environment Variables
 

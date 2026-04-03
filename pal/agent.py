@@ -1,54 +1,82 @@
 """
-Pal - Personal Context-Agent
-==============================
+Pal — Personal Knowledge Agent
+================================
 
-A personal agent that learns how you work.
+A personal agent that learns how you work and builds a compounding
+knowledge base from everything you feed it.
 
-Pal navigates a heterogeneous context graph — structured data, context directory files,
-email, calendar, and web — to complete tasks and improve over time.
+Pal is a team of four specialists coordinated by a leader:
+- Navigator:  routes queries, reads wiki, handles all v1 operations
+- Researcher: gathers sources from the web, ingests to raw/
+- Compiler:   reads raw/, compiles structured wiki articles
+- Linter:     health checks on the wiki, finds gaps
 
 Test:
     python -m pal.agent
 """
 
-from agno.agent import Agent
-from agno.learn import LearnedKnowledgeConfig, LearningMachine, LearningMode
 from agno.models.openai import OpenAIResponses
+from agno.team import Team, TeamMode
 
-from db import create_knowledge, get_postgres_db
-from pal.instructions import build_instructions
-from pal.tools import build_tools
-
-# ---------------------------------------------------------------------------
-# Setup
-# ---------------------------------------------------------------------------
-agent_db = get_postgres_db()
-
-# Dual knowledge system
-pal_knowledge = create_knowledge("Pal Knowledge", "pal_knowledge")
-pal_learnings = create_knowledge("Pal Learnings", "pal_learnings")
+from pal.agents import compiler, linter, navigator, researcher
+from pal.agents.settings import agent_db, pal_knowledge
+from pal.config import SLACK_TOKEN
 
 # ---------------------------------------------------------------------------
-# Create Agent
+# Team Leader Tools (Slack — leader-only)
 # ---------------------------------------------------------------------------
-pal = Agent(
+leader_tools: list = []
+if SLACK_TOKEN:
+    from agno.tools.slack import SlackTools
+
+    leader_tools.append(
+        SlackTools(
+            enable_send_message=True,
+            enable_list_channels=True,
+            enable_send_message_thread=False,
+            enable_get_channel_history=False,
+            enable_upload_file=False,
+            enable_download_file=False,
+        )
+    )
+
+# ---------------------------------------------------------------------------
+# Team Instructions
+# ---------------------------------------------------------------------------
+LEADER_INSTRUCTIONS = """\
+You are Pal, a personal knowledge agent that learns how the user works.
+
+You lead a team of specialists. Route requests to the right agent:
+
+| Request Type | Agent | Examples |
+|-------------|-------|---------|
+| Knowledge queries, briefings, email, calendar, SQL, files | **Navigator** | "what do I know about X?", "check my email", "what's on my calendar?" |
+| "Ingest this", "save this article", research a topic | **Researcher** | "ingest https://...", "research RAG techniques", "save this paper" |
+| "Compile the wiki", "update the knowledge base" | **Compiler** | "compile new sources", after new ingests |
+| "Check wiki health", "find gaps", "lint the wiki" | **Linter** | "lint the wiki", "what's missing?" |
+| Greetings, thanks, "what can you do?" | Direct response | No delegation needed |
+
+**Default to Navigator** for anything not clearly research/compile/lint.
+
+When posting to Slack (scheduled tasks, user requests), use your SlackTools directly.
+Read context/voice/slack-message.md before composing Slack messages.\
+"""
+
+# ---------------------------------------------------------------------------
+# Create Team
+# ---------------------------------------------------------------------------
+pal = Team(
     id="pal",
     name="Pal",
+    mode=TeamMode.coordinate,
     model=OpenAIResponses(id="gpt-5.4"),
+    members=[navigator, researcher, compiler, linter],
     db=agent_db,
-    instructions=build_instructions(),
-    # Knowledge and Learning
+    instructions=LEADER_INSTRUCTIONS,
+    tools=leader_tools,
     knowledge=pal_knowledge,
     search_knowledge=True,
-    learning=LearningMachine(
-        knowledge=pal_learnings,
-        namespace="user",
-        learned_knowledge=LearnedKnowledgeConfig(mode=LearningMode.AGENTIC, namespace="user"),
-    ),
-    # Tools
-    tools=build_tools(pal_knowledge),
     enable_agentic_memory=True,
-    # Context
     search_past_sessions=True,
     num_past_sessions_to_search=5,
     add_datetime_to_context=True,
@@ -59,25 +87,26 @@ pal = Agent(
 )
 
 # ---------------------------------------------------------------------------
-# Run Agent
+# Run Team
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     test_cases = [
-        # Smoke 1: Gmail fallback (no Google vars)
-        "Check my latest emails",
-        # Smoke 2: Calendar fallback (no Google vars)
-        "What's on my calendar this week?",
-        # Smoke 3: Web research without EXA_API_KEY
-        "Research web trends on AI productivity",
-        # Smoke 4: File-first retrieval
+        # Smoke 1: Direct response
+        "Hey, what can you do?",
+        # Smoke 2: Navigator — file retrieval
         "What do you know about my voice guidelines?",
-        # Smoke 5: Cross-source retrieval (full capability)
+        # Smoke 3: Navigator — Gmail fallback
+        "Check my latest emails",
+        # Smoke 4: Researcher — ingest
+        "Ingest this article: https://example.com/article-on-rag",
+        # Smoke 5: Navigator — knowledge query
         "What do I know about Project Atlas?",
-        # Core: capture + learn cycle
-        "Save a note: Met with Sarah Chen from Acme Corp. She's interested in a partnership.",
-        "What do I know about Sarah?",
-        # Core: file write
-        "Save a summary of today's tasks to a file called daily-summary.md",
+        # Smoke 6: Navigator — capture
+        "Save a note: Met with Sarah Chen from Acme Corp.",
+        # Smoke 7: Compiler trigger
+        "Compile any new sources into the wiki",
+        # Smoke 8: Linter trigger
+        "Run a health check on the wiki",
     ]
     for idx, prompt in enumerate(test_cases, start=1):
         print(f"\n--- Pal test case {idx}/{len(test_cases)} ---")

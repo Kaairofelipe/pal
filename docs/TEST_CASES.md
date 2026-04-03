@@ -173,6 +173,59 @@ Post this to Slack
 ```
 Expected (no Slack): "I can't post to Slack yet. Add `SLACK_TOKEN` and restart."
 
+## Ingest (Researcher)
+
+```
+Ingest this article: https://example.com/article-on-rag
+```
+Expected: Researcher creates a stub in `context/raw/` with YAML frontmatter, updates `.manifest.json`.
+
+```
+Research RAG techniques and save the top 3 articles
+```
+Expected: Researcher searches via Exa, ingests multiple sources to `raw/`.
+
+```
+Save this as a raw source: [paste text here]
+```
+Expected: Researcher uses `ingest_text` to save to `raw/`.
+
+## Wiki Compilation (Compiler)
+
+```
+Compile any new sources into the wiki
+```
+Expected: Compiler reads manifest, processes uncompiled files, writes summaries + concept articles, updates index.
+
+```
+What's the compile status of the wiki?
+```
+Expected: Navigator reads wiki state, reports last compile time and counts.
+
+## Wiki Linting (Linter)
+
+```
+Run a health check on the wiki
+```
+Expected: Linter reads all articles, produces a lint report at `context/wiki/lint-report.md`.
+
+```
+What gaps exist in my knowledge base?
+```
+Expected: Linter identifies missing concepts, thin articles, or orphaned pages.
+
+## Wiki Q&A (Navigator)
+
+```
+What does my knowledge base say about context engineering?
+```
+Expected: Navigator reads wiki index, pulls relevant concept articles, synthesizes answer.
+
+```
+Summarize what I've ingested so far
+```
+Expected: Navigator reads manifest and wiki index, gives overview.
+
 ## Governance
 
 ```

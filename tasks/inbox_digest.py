@@ -13,7 +13,7 @@ mgr = ScheduleManager(get_postgres_db())
 schedule = mgr.create(
     name="inbox-digest",
     cron="0 12 * * 1-5",
-    endpoint="/agents/pal/runs",
+    endpoint="/teams/pal/runs",
     payload={
         "message": (
             "Midday inbox digest:\n"

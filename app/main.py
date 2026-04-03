@@ -33,7 +33,7 @@ if SLACK_TOKEN and SLACK_SIGNING_SECRET:
 
     interfaces.append(
         Slack(
-            agent=pal,
+            team=pal,
             streaming=True,
             token=SLACK_TOKEN,
             signing_secret=SLACK_SIGNING_SECRET,
@@ -49,7 +49,7 @@ agent_os = AgentOS(
     scheduler=True,
     scheduler_base_url=scheduler_base_url,
     db=get_postgres_db(),
-    agents=[pal],
+    teams=[pal],
     interfaces=interfaces,
     config=str(Path(__file__).parent / "config.yaml"),
 )

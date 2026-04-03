@@ -13,7 +13,7 @@ mgr = ScheduleManager(get_postgres_db())
 schedule = mgr.create(
     name="learning-summary",
     cron="0 10 * * 1",
-    endpoint="/agents/pal/runs",
+    endpoint="/teams/pal/runs",
     payload={
         "message": (
             "Monday learning check-in:\n"

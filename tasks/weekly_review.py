@@ -13,7 +13,7 @@ mgr = ScheduleManager(get_postgres_db())
 schedule = mgr.create(
     name="weekly-review",
     cron="0 17 * * 5",
-    endpoint="/agents/pal/runs",
+    endpoint="/teams/pal/runs",
     payload={
         "message": (
             "It's Friday — time for a weekly review.\n"

@@ -13,7 +13,7 @@ mgr = ScheduleManager(get_postgres_db())
 schedule = mgr.create(
     name="daily-briefing",
     cron="0 8 * * 1-5",
-    endpoint="/agents/pal/runs",
+    endpoint="/teams/pal/runs",
     payload={
         "message": (
             "Good morning. Give me a quick briefing to start the day:\n"

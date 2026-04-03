@@ -1,6 +1,7 @@
 """Custom API routes for Pal."""
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from agno.os.auth import get_authentication_dependency
@@ -9,6 +10,18 @@ from agno.os.settings import AgnoAPISettings
 
 class ContextReloadRequest(BaseModel):
     recreate: bool = False
+
+
+class WikiCompileRequest(BaseModel):
+    force: bool = False
+
+
+class WikiIngestRequest(BaseModel):
+    title: str
+    url: str | None = None
+    text: str | None = None
+    tags: list[str] = []
+    doc_type: str = "article"
 
 
 def create_router(settings: AgnoAPISettings) -> APIRouter:
@@ -23,5 +36,62 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
 
         loaded = load_context(recreate=body.recreate)
         return {"loaded": loaded, "recreate": body.recreate}
+
+    @router.post("/wiki/compile")
+    def compile_wiki(body: WikiCompileRequest = WikiCompileRequest()):
+        """Trigger wiki compilation — process uncompiled raw/ files into wiki articles."""
+        from pal.agent import pal
+
+        prompt = "Compile any new raw sources into the wiki."
+        if body.force:
+            prompt = "Recompile all raw sources into the wiki, even those already compiled."
+        response = pal.run(prompt)
+        content = response.content if response else "No response"
+        return {"status": "completed", "force": body.force, "response": content}
+
+    @router.post("/wiki/lint")
+    def lint_wiki():
+        """Trigger wiki health check."""
+        from pal.agent import pal
+
+        response = pal.run("Run a health check on the wiki. Write a lint report.")
+        content = response.content if response else "No response"
+        return {"status": "completed", "response": content}
+
+    @router.post("/wiki/ingest")
+    def ingest_to_wiki(body: WikiIngestRequest):
+        """Ingest a URL or text into raw/."""
+        from datetime import datetime, timezone
+
+        from pal.config import PAL_CONTEXT_DIR
+        from pal.tools.ingest import _build_frontmatter, _read_manifest, _slugify, _write_manifest
+
+        if not body.text and not body.url:
+            return JSONResponse(content={"error": "Either url or text is required"}, status_code=400)
+
+        raw_dir = PAL_CONTEXT_DIR / "raw"
+        slug = _slugify(body.title)
+        filename = f"{slug}.md"
+        file_path = raw_dir / filename
+
+        source = body.url or "api"
+        frontmatter = _build_frontmatter(body.title, source, body.tags, body.doc_type)
+
+        if body.text:
+            file_path.write_text(frontmatter + body.text + "\n")
+        else:
+            file_path.write_text(frontmatter + f"Source: {body.url}\n\n*(Content pending — use web research to fetch and update this file.)*\n")
+
+        manifest = _read_manifest(raw_dir)
+        manifest.append({
+            "file": filename,
+            "title": body.title,
+            "source": source,
+            "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "compiled": False,
+        })
+        _write_manifest(raw_dir, manifest)
+
+        return {"status": "ingested", "file": filename, "source": source}
 
     return router
