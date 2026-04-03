@@ -10,7 +10,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     networks:
       - pal
 
@@ -40,7 +40,7 @@ services:
       - DB_PASS=${DB_PASS:-ai}
       - DB_DATABASE=${DB_DATABASE:-ai}
       - WAIT_FOR_DB=True
-      - PRINT_ENV_ON_LOAD=True
+      - PRINT_ENV_ON_LOAD=False
       # API keys
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - EXA_API_KEY=${EXA_API_KEY:-}

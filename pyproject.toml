@@ -1,6 +1,7 @@
 [project]
 name = "pal"
-version = "1.0.0"
+version = "2.0.0"
+description = "Personal knowledge agent that learns how you work."
 requires-python = ">=3.12,<4"
 readme = "README.md"
 license-files = ["LICENSE"]
@@ -28,7 +29,7 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["pal*", "db*", "app*"]
+include = ["pal*", "db*", "app*", "tasks*", "evals*"]
 
 [tool.ruff]
 line-length = 120

@@ -43,7 +43,9 @@ All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 - **Wiki index as routing layer:** Navigator reads `wiki/index.md` first for knowledge questions, then pulls specific articles.
 - **Manifest tracking:** `.manifest.json` in raw/ tracks ingest/compile state. Compiler only processes `compiled: false` entries.
 - **Execution loop:** Classify → Recall → Read → Act → Learn (Navigator inherits v1 loop + wiki awareness)
-- **Thread-as-session:** Slack thread timestamps = session IDs
+- **Thread-as-session:** Slack thread timestamps = session IDs.
+- **Startup schedule registration:** All scheduled tasks register in `app/main.py` lifespan (idempotent). No need to run `tasks/*.py` separately — they are reference scripts only.
+- **Production authorization:** `authorization=runtime_env == "prd"` enables RBAC in production. Requires `JWT_VERIFICATION_KEY` from os.agno.com.
 - **Governance:** No email sending (draft only). No file deletion. No cross-user data access. External calendar events require confirmation.
 
 ## Structure
@@ -51,7 +53,7 @@ All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 ```
 pal/
 ├── app/
-│   ├── main.py              # AgentOS + Slack interface + scheduler
+│   ├── main.py              # AgentOS + Slack interface + scheduler + lifespan schedule registration
 │   ├── router.py            # /context/reload, /wiki/compile, /wiki/lint, /wiki/ingest
 │   └── config.yaml          # Quick prompts for web UI
 ├── pal/
@@ -177,6 +179,7 @@ All times America/New_York. Results post to `#pal-updates` on Slack if configure
 | `PORT` | No | API server port (default: 8000) |
 | `RUNTIME_ENV` | No | `dev` for hot reload + local scheduler URL |
 | `AGENTOS_URL` | Production | Scheduler callback URL |
+| `JWT_VERIFICATION_KEY` | Production | RBAC public key from os.agno.com |
 
 ## Database
 

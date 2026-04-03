@@ -4,6 +4,8 @@ PAL is a Personal knowledge Agent that Learns how you work and builds a compound
 
 Raw data goes in, a structured wiki comes out. Every interaction compounds. Pal writes and maintains the wiki — you read it, query it, and feed it.
 
+> Chat with Pal using Slack, the terminal or the AgetnOS UI.
+
 It navigates a set of heterogeneous sources to gather context:
 
 1. A **knowledge base** with raw ingested sources and a compiled wiki of concept articles.
@@ -184,69 +186,32 @@ Gmail + Google Calendar are now configured. A few things to know:
 
 Slack gives Pal two capabilities: receiving messages from users in Slack threads, and proactively posting to channels (e.g. scheduled task results to `#pal-updates`).
 
-See [docs/SLACK_CONNECT.md](docs/SLACK_CONNECT.md) for the full setup guide, or follow the steps below.
+See [docs/SLACK_CONNECT.md](docs/SLACK_CONNECT.md) for the full setup guide with the app manifest.
 
-#### 1. Create a Slack app
+#### 1. Get a public URL
 
-1. Go to [api.slack.com/apps](https://api.slack.com/apps) and click **Create New App → From scratch**
-2. Name it (e.g. `Pal`) and select your workspace
-
-#### 2. Configure bot permissions
-
-1. Go to **OAuth & Permissions** in the sidebar
-2. Under **Bot Token Scopes**, add:
-   - `app_mentions:read` — respond when mentioned
-   - `chat:write` — post messages
-   - `chat:write.public` — post to public channels
-   - `im:history` — read DM history
-   - `im:read` — view DMs
-   - `im:write` — send DMs
-   - `channels:read` — list public channels
-
-#### 3. Install to workspace
-
-1. Click **Install to Workspace** at the top of the OAuth & Permissions page
-2. Authorize the requested permissions
-3. Copy the **Bot User OAuth Token** (`xoxb-...`) → `SLACK_TOKEN` in the .env file.
-
-#### 4. Get the signing secret
-
-1. Go to **Basic Information** in the sidebar
-2. Under **App Credentials**, copy **Signing Secret** → `SLACK_SIGNING_SECRET`
-
-#### 5. Expose your local server
-
-Slack needs a public URL to send events to Pal. In production, you'll use your deployed URL but for local development, use ngrok:
-
-1. Install and configure [ngrok](https://ngrok.com/download/mac-os)
-
-2. Start an endpoint at localhost:8000, where you local AgentOS is running via docker.
+For local development, use [ngrok](https://ngrok.com/download/mac-os):
 
 ```sh
 ngrok http 8000
 ```
 
-Copy the `https://` URL that ngrok provides (e.g. `https://abc123.ngrok-free.app`).
+Copy the `https://` URL (e.g. `https://abc123.ngrok-free.app`).
 
-#### 6. Configure event subscriptions
+#### 2. Create app from manifest
 
-1. Go to **Event Subscriptions** in the sidebar and toggle **Enable Events**
-2. Set the **Request URL** to: `your-ngrok-url` + `/slack/events`. So something like: `https://your-ngrok-url.ngrok-free.dev/slack/events`
-3. Wait for Slack to verify the endpoint (Pal must be running)
-4. Under **Subscribe to bot events**, add:
-   - `app_mention`
-   - `message.im`
-   - `message.channels`
-   - `message.groups`
-5. Click **Save Changes**
+1. Go to [api.slack.com/apps](https://api.slack.com/apps) → **Create New App → From a manifest**
+2. Select your workspace, switch to **JSON**
+3. Paste the manifest from [docs/SLACK_CONNECT.md](docs/SLACK_CONNECT.md) — replace `YOUR_URL_HERE` with your URL
+4. Click **Create**
 
-#### 7. Enable App Home
+#### 3. Install and get credentials
 
-1. Go to **App Home** in the sidebar
-2. Under **Show Tabs**, enable **Messages Tab**
-3. Check **Allow users to send Slash commands and messages from the messages tab**
+1. **Install to Workspace** and authorize
+2. Copy **Bot User OAuth Token** (`xoxb-...`) → `SLACK_TOKEN`
+3. Go to **Basic Information → App Credentials**, copy **Signing Secret** → `SLACK_SIGNING_SECRET`
 
-#### 8. Add to your `.env` and restart
+#### 4. Add to `.env` and restart
 
 ```env
 SLACK_TOKEN="xoxb-your-bot-token"
@@ -256,8 +221,6 @@ SLACK_SIGNING_SECRET="your-signing-secret"
 ```sh
 docker compose up -d --build
 ```
-
-After changing scopes or event subscriptions, go to **Install App** and click **Reinstall to Workspace** to apply the new permissions.
 
 Thread timestamps map to session IDs, so each Slack thread gets its own conversation context.
 
