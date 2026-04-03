@@ -2,17 +2,17 @@
 
 Pal is a Personal Agent that Learns how you work by building a compounding knowledge base.
 
-You feed it raw data — articles, papers, notes, URLs — and Pal compiles a structured wiki: extracting concepts, writing summaries, linking related articles, and maintaining a master index. Scheduled tasks compile new sources daily and run weekly health checks to find gaps, contradictions, and stale articles.
+You feed it raw data — articles, papers, notes, URLs, random tidbits about people — and it organizes everything into two layers: a compiled wiki for text-heavy knowledge (concepts, summaries, research), and a SQL database for structured data (notes, people, projects, decisions). Scheduled tasks compile new sources daily and run weekly health checks to find gaps, contradictions, and stale articles.
 
 Chat with Pal via Slack, the terminal, or the [AgentOS](https://os.agno.com) web UI. When you ask a question, it navigates across sources to gather context:
 
 1. A knowledge base with raw ingested sources and a compiled wiki of concept articles.
 2. A local file system with preferences, voice guidelines, and templates.
-2. Tools like Gmail, Google Calendar, and Slack.
-3. Self-maintained PostgreSQL database for structured data (notes, people, projects, decisions).
-4. The web via Exa search.
+3. Tools like Gmail, Google Calendar, and Slack.
+4. Self-maintained PostgreSQL database for structured data (notes, people, projects, decisions).
+5. The web via Exa search.
 
-Each source keeps its native query interface. Databases get queried with SQL. Email gets queried by sender and date. Files get navigated by directory structure. The wiki gets navigated by its index. A learning loop ties it together: every interaction improves the next one.
+Each source keeps its native query interface. Databases get queried with SQL. Email gets queried by sender and date. Files get navigated by directory structure. The wiki gets navigated by its index. No flattening everything into one vector store — the agent picks the right source for the right question through a metadata routing layer. A learning loop ties it together: every interaction improves the next one.
 
 Here's a no-speed up video of Pal ingesting a page from the [AgentOS docs](https://docs.agno.com/agent-os/introduction), compiling it into a wiki by breaking it down into numerous concepts, and then answering questions about it in a neutral, no-frills manner.
 
@@ -80,6 +80,12 @@ context/
     ├── summaries/          # One summary per raw document
     └── outputs/            # Filed query results and reports
 ```
+
+### Structured Data (SQL)
+
+The other half is a PostgreSQL database for structured data. When you say "save a note: met with Sarah from Acme, she's interested in a partnership," Pal creates a row in a notes table tagged with `['sarah', 'acme', 'partnership']`. When you later ask "what do I know about Sarah?" it queries across notes, people, projects, emails, and calendar — tags are the cross-table connector.
+
+The agent owns the schema and creates tables on demand. Notes, people, projects, and decisions emerge from natural conversation: "save a note" creates a note, "track this project" creates a project. The wiki handles depth. SQL handles breadth.
 
 ### Execution Loop
 
