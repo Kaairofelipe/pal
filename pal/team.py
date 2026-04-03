@@ -105,7 +105,10 @@ SYNC_DISABLED_INSTRUCTIONS = """
 
 ## Git Sync — Not Configured
 
-Context changes are only stored locally. To enable git-backed persistence, add `GITHUB_ACCESS_TOKEN` and `PAL_REPO_URL` to your `.env` and restart. See the README for details.\
+If the user asks about sync status, pushing, or pulling context, respond exactly:
+> Git sync isn't set up yet. Context changes are only stored locally. Add `GITHUB_ACCESS_TOKEN` and `PAL_REPO_URL` to your `.env` and restart to enable git-backed persistence.
+
+Do not delegate sync questions to Navigator.\
 """
 
 SLACK_LEADER_INSTRUCTIONS = """
