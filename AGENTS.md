@@ -526,9 +526,9 @@ agent_os = AgentOS(
 - https://docs.agno.com/llms-full.txt - Complete Agno documentation
 
 **Web documentation:**
-- [Agno Docs](https://docs.agno.com)
-- [AgentOS Introduction](https://docs.agno.com/agent-os/introduction)
-- [Tools & Integrations](https://docs.agno.com/tools/toolkits)
-- [Model Providers](https://docs.agno.com/models)
-- [Knowledge & RAG](https://docs.agno.com/knowledge)
-- [MCP Integration](https://docs.agno.com/tools/mcp)
+- [Agno Docs](https://docs.agno.com?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
+- [AgentOS Introduction](https://docs.agno.com/agent-os/introduction?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
+- [Tools & Integrations](https://docs.agno.com/tools/toolkits?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
+- [Model Providers](https://docs.agno.com/models?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
+- [Knowledge & RAG](https://docs.agno.com/knowledge?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
+- [MCP Integration](https://docs.agno.com/tools/mcp?utm_source=github&utm_medium=example-repo&utm_campaign=agent-example&utm_content=pal&utm_term=docs)
