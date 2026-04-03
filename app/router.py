@@ -39,7 +39,7 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
     @router.post("/wiki/compile")
     def compile_wiki(body: WikiCompileRequest = WikiCompileRequest()):
         """Trigger wiki compilation — process uncompiled raw/ files into wiki articles."""
-        from pal.agent import pal
+        from pal.team import pal
 
         prompt = "Compile any new raw sources into the wiki."
         if body.force:
@@ -51,7 +51,7 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
     @router.post("/wiki/lint")
     def lint_wiki():
         """Trigger wiki health check."""
-        from pal.agent import pal
+        from pal.team import pal
 
         response = pal.run("Run a health check on the wiki. Write a lint report.")
         content = response.content if response else "No response"

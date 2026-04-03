@@ -6,7 +6,7 @@ The canonical specification is `docs/SPEC.md`. All other documentation derives f
 
 ## Architecture
 
-- Team definition: `pal/agent.py` (Pal team leader, Coordinate mode)
+- Team definition: `pal/team.py` (Pal team leader, Coordinate mode)
 - Member agents: `pal/agents/navigator.py` (Navigator), `pal/agents/researcher.py` (Researcher), `pal/agents/compiler.py` (Compiler), `pal/agents/linter.py` (Linter)
 - Shared settings: `pal/agents/settings.py` (DB, knowledge bases)
 - Config: `pal/config.py` (all env var reads and feature flags)
@@ -127,7 +127,7 @@ pal/
 docker compose up -d --build
 ```
 
-Connect via web UI (os.agno.com → Add OS → Local → http://localhost:8000), Slack (see docs/SLACK_CONNECT.md), or CLI (`python -m pal.agent`).
+Connect via web UI (os.agno.com → Add OS → Local → http://localhost:8000), Slack (see docs/SLACK_CONNECT.md), or CLI (`python -m pal.team`).
 
 ## Setup Flow
 
@@ -143,7 +143,7 @@ Connect via web UI (os.agno.com → Add OS → Local → http://localhost:8000),
 ```bash
 ./scripts/venv_setup.sh && source .venv/bin/activate
 docker compose up -d pal-db
-python -m pal.agent  # CLI mode
+python -m pal.team  # CLI mode
 ```
 
 ## Commands
@@ -152,7 +152,7 @@ python -m pal.agent  # CLI mode
 ./scripts/venv_setup.sh && source .venv/bin/activate
 ./scripts/format.sh                # Format code
 ./scripts/validate.sh              # Lint + type check
-python -m pal.agent                # CLI mode (runs test cases)
+python -m pal.team                # CLI mode (runs test cases)
 python context/load_context.py     # Load context metadata
 python -m evals.test_load_context  # Run unit tests
 ```

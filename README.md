@@ -61,7 +61,7 @@ Pal (Team Leader)
 
 ### Knowledge Base Pipeline
 
-The core of Pal v2. Raw data flows through a compilation pipeline:
+Raw data flows through a compilation pipeline:
 
 1. **Ingest** — feed Pal URLs, articles, papers, or text. The Researcher saves them to `context/raw/` with metadata.
 2. **Compile** — the Compiler reads raw sources and produces structured wiki articles in `context/wiki/`: concept articles, source summaries, and a master index.
@@ -276,7 +276,7 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
  ├── FastAPI / Uvicorn
  ├── Slack Interface (optional)
  ├── Custom Router (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest)
- └── Pal Team (pal/agent.py, coordinate mode)
+ └── Pal Team (pal/team.py, coordinate mode)
      ├─ Navigator (pal/agents/navigator.py)
      │  ├─ SQLTools         → PostgreSQL (pal_* tables)
      │  ├─ FileTools        → context/

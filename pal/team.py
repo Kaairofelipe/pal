@@ -12,7 +12,7 @@ Pal is a team of four specialists coordinated by a leader:
 - Linter:     health checks on the wiki, finds gaps
 
 Test:
-    python -m pal.agent
+    python -m pal.team
 """
 
 from agno.models.openai import OpenAIResponses

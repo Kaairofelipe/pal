@@ -112,7 +112,7 @@ The `scripts/google_auth.py` script requests these scopes:
 
 1. `scripts/google_auth.py` runs an OAuth flow that opens a browser for consent.
 2. On success, it saves `token.json` to the project root with access and refresh tokens.
-3. At startup, `pal/agent.py` checks if all three Google env vars are set.
+3. At startup, `pal/team.py` checks if all three Google env vars are set.
 4. If yes: `GmailTools` and `GoogleCalendarTools` are loaded, with Gmail's `send_email` and `send_email_reply` disabled.
 5. If no: disabled instruction blocks are appended, and no Google tool calls are attempted.
 

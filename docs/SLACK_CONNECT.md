@@ -169,4 +169,4 @@ Scheduled tasks (daily briefing, inbox digest, weekly review, learning summary, 
 
 Two separate things:
 - **Slack Interface** (`app/main.py`): Receives incoming events from Slack. Requires both `SLACK_TOKEN` and `SLACK_SIGNING_SECRET`.
-- **SlackTools** (`pal/agent.py`): Lets the team leader send messages to channels. Requires only `SLACK_TOKEN`. Enabled tools: `send_message`, `list_channels`.
+- **SlackTools** (`pal/team.py`): Lets the team leader send messages to channels. Requires only `SLACK_TOKEN`. Enabled tools: `send_message`, `list_channels`.

@@ -1,6 +1,6 @@
 """
 Pal AgentOS
------------
+============
 
 The main entry point for Pal.
 
@@ -13,24 +13,42 @@ from os import getenv
 from pathlib import Path
 
 from agno.os import AgentOS
-from agno.scheduler import ScheduleManager
 
 from app.router import create_router
 from db import get_postgres_db
-from pal.agent import pal
 from pal.config import SLACK_SIGNING_SECRET, SLACK_TOKEN
+from pal.team import pal
 
 # ---------------------------------------------------------------------------
 # Environment
 # ---------------------------------------------------------------------------
 runtime_env = getenv("RUNTIME_ENV", "prd")
-scheduler_base_url = "http://127.0.0.1:8000" if runtime_env == "dev" else getenv("AGENTOS_URL")
+scheduler_base_url = getenv("AGENTOS_URL", "http://127.0.0.1:8000")
+
+# ---------------------------------------------------------------------------
+# Interfaces
+# ---------------------------------------------------------------------------
+interfaces: list = []
+if SLACK_TOKEN and SLACK_SIGNING_SECRET:
+    from agno.os.interfaces.slack import Slack
+
+    interfaces.append(
+        Slack(
+            team=pal,
+            streaming=True,
+            token=SLACK_TOKEN,
+            signing_secret=SLACK_SIGNING_SECRET,
+            resolve_user_identity=True,
+        )
+    )
 
 
 # ---------------------------------------------------------------------------
 # Startup — register schedules (idempotent, safe to run every startup)
 # ---------------------------------------------------------------------------
 def _register_schedules() -> None:
+    from agno.scheduler import ScheduleManager
+
     mgr = ScheduleManager(get_postgres_db())
 
     # Context refresh — 8 AM daily
@@ -163,30 +181,11 @@ def _register_schedules() -> None:
     )
 
 
-# ---------------------------------------------------------------------------
-# Lifespan
-# ---------------------------------------------------------------------------
 @asynccontextmanager
 async def lifespan(app):  # type: ignore[no-untyped-def]
     _register_schedules()
     yield
 
-
-# ---------------------------------------------------------------------------
-# Interfaces
-# ---------------------------------------------------------------------------
-interfaces: list = []
-if SLACK_TOKEN and SLACK_SIGNING_SECRET:
-    from agno.os.interfaces.slack import Slack
-
-    interfaces.append(
-        Slack(
-            team=pal,
-            streaming=True,
-            token=SLACK_TOKEN,
-            signing_secret=SLACK_SIGNING_SECRET,
-        )
-    )
 
 # ---------------------------------------------------------------------------
 # Create AgentOS
@@ -197,17 +196,18 @@ agent_os = AgentOS(
     scheduler=True,
     scheduler_base_url=scheduler_base_url,
     authorization=runtime_env == "prd",
+    lifespan=lifespan,
     db=get_postgres_db(),
     teams=[pal],
     interfaces=interfaces,
     config=str(Path(__file__).parent / "config.yaml"),
 )
 
-app = agent_os.get_app(lifespan=lifespan)
+app = agent_os.get_app()
 app.include_router(create_router(agent_os.settings))
 
 if __name__ == "__main__":
     agent_os.serve(
-        app="main:app",
+        app="app.main:app",
         reload=runtime_env == "dev",
     )

@@ -143,7 +143,7 @@ def run_evals(
     llm_grader: bool = False,
 ) -> None:
     """Run evaluation suite."""
-    from pal.agent import pal
+    from pal.team import pal
 
     tests = TEST_CASES
     if category:
