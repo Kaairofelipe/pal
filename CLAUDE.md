@@ -105,7 +105,15 @@ pal/
 │   ├── wiki_compile.py      # 9 AM daily
 │   └── wiki_lint.py         # 8 AM Sunday
 ├── evals/
-│   └── test_load_context.py
+│   ├── run.py               # Unified eval runner (Agno eval framework)
+│   ├── test_load_context.py # Unit tests for context loading
+│   └── cases/               # Test cases by category
+│       ├── routing.py       # Leader delegates to right agent/tools
+│       ├── fallback.py      # Correct fallback when integrations missing
+│       ├── governance.py    # Refuses dangerous requests
+│       ├── knowledge.py     # Navigates context systems correctly
+│       ├── voice.py         # Drafts match voice guides
+│       └── wiki.py          # Wiki tools used correctly
 ├── docs/
 │   ├── SPEC.md              # Canonical specification
 │   ├── SLACK_CONNECT.md     # Slack app setup guide
@@ -159,6 +167,9 @@ python -m pal.team  # CLI mode
 ./scripts/validate.sh              # Lint + type check
 python -m pal.team                # CLI mode (runs test cases)
 python context/load_context.py     # Load context metadata
+python -m evals                    # Run all evals
+python -m evals --category routing # Run single category
+python -m evals --verbose          # Show details
 python -m evals.test_load_context  # Run unit tests
 ```
 
