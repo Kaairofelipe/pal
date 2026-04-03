@@ -7,13 +7,13 @@ The canonical specification is `docs/SPEC.md`. All other documentation derives f
 ## Architecture
 
 - Team definition: `pal/team.py` (Pal team leader, Coordinate mode)
-- Member agents: `pal/agents/navigator.py` (Navigator), `pal/agents/researcher.py` (Researcher), `pal/agents/compiler.py` (Compiler), `pal/agents/linter.py` (Linter)
+- Member agents: `pal/agents/navigator.py` (Navigator), `pal/agents/researcher.py` (Researcher), `pal/agents/compiler.py` (Compiler), `pal/agents/linter.py` (Linter), `pal/agents/syncer.py` (Syncer, conditional)
 - Shared settings: `pal/agents/settings.py` (DB, knowledge bases)
 - Config: `pal/config.py` (all env var reads and feature flags)
 - Instructions: `pal/instructions.py` (prompt strings + builders)
 - Tools: `pal/tools/` (knowledge, ingest, wiki, build)
 - API server: `app/main.py` (FastAPI + AgentOS + optional Slack interface)
-- Custom router: `app/router.py` (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest)
+- Custom router: `app/router.py` (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest, /sync/pull)
 - Database: PostgreSQL + pgvector (knowledge, learnings, user data, sessions)
 
 ## Team Structure
@@ -57,10 +57,10 @@ All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 pal/
 ├── app/
 │   ├── main.py              # AgentOS + Slack interface + scheduler + lifespan schedule registration
-│   ├── router.py            # /context/reload, /wiki/compile, /wiki/lint, /wiki/ingest
+│   ├── router.py            # /context/reload, /wiki/compile, /wiki/lint, /wiki/ingest, /sync/pull
 │   └── config.yaml          # Quick prompts for web UI
 ├── pal/
-│   ├── agent.py             # Pal team definition (leader)
+│   ├── team.py              # Pal team definition (leader)
 │   ├── config.py            # Environment variables and feature flags
 │   ├── instructions.py      # Instruction strings + builders
 │   ├── paths.py             # Shared path constants

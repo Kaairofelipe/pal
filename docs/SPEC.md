@@ -10,13 +10,14 @@ It navigates heterogeneous data sources — files, email, calendar, SQL, and web
 AgentOS (app/main.py)  [scheduler=True, tracing=True]
 ├── FastAPI / Uvicorn (port 8000)
 ├── Slack Interface (optional, thread-based sessions)
-├── Custom Router (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest)
+├── Custom Router (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest, /sync/pull)
 │
 └── Pal (Team Leader — coordinate mode, gpt-5.4)
     ├── Navigator    — routes queries, reads wiki, handles email/calendar/SQL/files
     ├── Researcher   — web search, source gathering, writes to raw/
     ├── Compiler     — reads raw/, writes wiki articles, maintains index
     ├── Linter       — health checks, finds gaps, suggests research
+    ├── Syncer       — commits and pushes context/ changes to GitHub (conditional)
     └── Shared:
         ├── Knowledge: pal_knowledge (metadata routing)
         ├── Learnings: pal_learnings (operational memory)

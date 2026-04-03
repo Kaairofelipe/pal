@@ -49,7 +49,7 @@ Confirm Pal is running at [http://localhost:8000/docs](http://localhost:8000/doc
 
 ## How It Works
 
-Pal is a team of four specialists coordinated by a leader:
+Pal is a team of five specialists coordinated by a leader:
 
 ```
 Pal (Team Leader)
@@ -57,6 +57,7 @@ Pal (Team Leader)
 ├── Researcher   — web search, source gathering, writes to raw/
 ├── Compiler     — reads raw/, compiles structured wiki articles
 ├── Linter       — health checks on the wiki, finds gaps
+├── Syncer       — commits and pushes context/ changes to GitHub
 ```
 
 ### Knowledge Base Pipeline
@@ -255,7 +256,7 @@ Lint the wiki
 
 ## Scheduled Tasks
 
-Pal comes with seven automated tasks on a cron schedule (all times `America/New_York`):
+Pal comes with eight automated tasks on a cron schedule (all times `America/New_York`):
 
 | Task | Schedule | Description |
 |------|----------|-------------|
@@ -266,6 +267,7 @@ Pal comes with seven automated tasks on a cron schedule (all times `America/New_
 | Learning Summary | Monday 10 AM | Weekly summary of the learning system |
 | Weekly Review | Friday 5 PM | End-of-week review draft |
 | Wiki Lint | Sunday 8 AM | Wiki health check — find issues, suggest improvements |
+| Sync Pull | Every 30 min | Pull remote context/ changes from GitHub |
 
 Each task can post its results to Slack (requires `SLACK_TOKEN`).
 
@@ -275,7 +277,7 @@ Each task can post its results to Slack (requires `SLACK_TOKEN`).
 AgentOS (app/main.py)  [scheduler=True, tracing=True]
  ├── FastAPI / Uvicorn
  ├── Slack Interface (optional)
- ├── Custom Router (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest)
+ ├── Custom Router (/context/reload, /wiki/compile, /wiki/lint, /wiki/ingest, /sync/pull)
  └── Pal Team (pal/team.py, coordinate mode)
      ├─ Navigator (pal/agents/navigator.py)
      │  ├─ SQLTools         → PostgreSQL (pal_* tables)
@@ -292,9 +294,11 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
      │  ├─ FileTools, update_knowledge
      │  ├─ read_manifest, update_manifest_compiled
      │  └─ Wiki tools (read/update index, read/update state)
-     └─ Linter (pal/agents/linter.py)
-        ├─ FileTools, MCPTools (Exa), update_knowledge
-        └─ Wiki tools (read index, read/update state)
+     ├─ Linter (pal/agents/linter.py)
+     │  ├─ FileTools, MCPTools (Exa), update_knowledge
+     │  └─ Wiki tools (read index, read/update state)
+     └─ Syncer (pal/agents/syncer.py) [conditional]
+        └─ sync_push, sync_pull, sync_status
 
      Leader tools: SlackTools (post to channels)
      Knowledge:    pal_knowledge (metadata routing)
@@ -332,6 +336,7 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 | `/wiki/compile` | POST | Trigger wiki compilation |
 | `/wiki/lint` | POST | Trigger wiki health check |
 | `/wiki/ingest` | POST | Ingest a URL or text into raw/ |
+| `/sync/pull` | POST | Pull remote context/ changes from GitHub |
 
 ## Environment Variables
 
@@ -345,6 +350,8 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 | `PAL_CONTEXT_DIR` | No | `./context` | Context directory path |
 | `SLACK_TOKEN` | No | `""` | Slack bot token (interface + tools) |
 | `SLACK_SIGNING_SECRET` | No | `""` | Slack signing secret (interface only) |
+| `GITHUB_ACCESS_TOKEN` | No | `""` | Git sync — push context/ to GitHub (both required) |
+| `PAL_REPO_URL` | No | `""` | Git sync — repo URL (both required) |
 | `DB_HOST` | No | `localhost` | PostgreSQL host |
 | `DB_PORT` | No | `5432` | PostgreSQL port |
 | `DB_USER` | No | `ai` | PostgreSQL user |
@@ -352,6 +359,8 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 | `DB_DATABASE` | No | `ai` | PostgreSQL database |
 | `PORT` | No | `8000` | API port |
 | `RUNTIME_ENV` | No | `prd` | `dev` enables hot reload |
+| `AGENTOS_URL` | No | `http://127.0.0.1:8000` | Scheduler callback URL (production) |
+| `JWT_VERIFICATION_KEY` | Production | — | RBAC public key from os.agno.com |
 
 ## Troubleshooting
 
