@@ -1,3 +1,7 @@
+# ===========================================================================
+# Pal - Personal Agent that Learns
+# ===========================================================================
+
 FROM agnohq/python:3.12
 
 # ---------------------------------------------------------------------------
@@ -9,14 +13,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         openssh-client \
     && rm -rf /var/lib/apt/lists/*
 
-# Git defaults for agent use
+# ---------------------------------------------------------------------------
+# Git configuration (safe defaults for agent use)
+# ---------------------------------------------------------------------------
 RUN git config --system init.defaultBranch main \
     && git config --system user.name "Pal" \
     && git config --system user.email "pal@agno.com" \
     && git config --system advice.detachedHead false \
     && git config --system --add safe.directory '*'
 
-# Credential helper — stores GITHUB_ACCESS_TOKEN in memory, never on disk
+# ---------------------------------------------------------------------------
+# GitHub token configuration
+# ---------------------------------------------------------------------------
+# The GITHUB_ACCESS_TOKEN env var is used for cloning private repos and GitHub API.
+# Git credential helper stores it in memory (never written to disk).
+# ---------------------------------------------------------------------------
 RUN printf '%s\n' \
         '#!/bin/bash' \
         'if [ -n "$GITHUB_ACCESS_TOKEN" ]; then' \
@@ -30,36 +41,22 @@ RUN printf '%s\n' \
     && git config --system credential.helper '/usr/local/bin/git-credential-pal'
 
 # ---------------------------------------------------------------------------
-# Environment
-# ---------------------------------------------------------------------------
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONPATH=/app
-
-# ---------------------------------------------------------------------------
-# Create non-root user
-# ---------------------------------------------------------------------------
-RUN groupadd -g 61000 app \
-    && useradd -g 61000 -u 61000 -ms /bin/bash app
-
-# ---------------------------------------------------------------------------
 # Application code
 # ---------------------------------------------------------------------------
 WORKDIR /app
-
 COPY requirements.txt ./
 RUN uv pip sync requirements.txt --system
-
-COPY --chown=app:app . .
+COPY . .
+ENV PYTHONPATH=/app
 
 # ---------------------------------------------------------------------------
 # Entrypoint
 # ---------------------------------------------------------------------------
 RUN chmod +x /app/scripts/entrypoint.sh
-
-USER app
-
-EXPOSE 8000
-
 ENTRYPOINT ["/app/scripts/entrypoint.sh"]
-CMD ["chill"]
+
+# ---------------------------------------------------------------------------
+# Default command (overridden by compose)
+# ---------------------------------------------------------------------------
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
