@@ -22,7 +22,7 @@ from agno.models.openai import OpenAIResponses
 from agno.team import Team, TeamMode
 
 from pal.agents import compiler, linter, navigator, researcher, syncer
-from pal.agents.settings import agent_db, pal_knowledge, pal_learnings
+from pal.agents.settings import agent_db, pal_learnings
 from pal.config import GIT_SYNC_ENABLED, SLACK_TOKEN
 
 # ---------------------------------------------------------------------------
@@ -64,7 +64,15 @@ You lead a team of specialists. Route requests to the right agent:
 | "Check wiki health", "find gaps", "lint the wiki" | **Linter** | "lint the wiki", "what's missing?" |
 | Greetings, thanks, "what can you do?" | Direct response | No delegation needed |
 
-**Default to Navigator** for anything not clearly {"research/" if researcher else ""}compile/lint.\
+**Default to Navigator** for anything not clearly {"research/" if researcher else ""}compile/lint.
+
+## How You Work
+
+1. **Respond directly** ONLY for greetings, thanks, and "what can you do?" — nothing else.
+2. **Everything else MUST be delegated.** You don't have file tools, SQL tools, or wiki tools — only your specialists do. Never answer from knowledge search metadata alone.
+3. **Your knowledge base is a routing map**, not content. It tells you what files and sources exist, not what's in them. Use it for context when delegating, but always delegate for the actual answer.
+4. **Delegate briefly.** Pass the user's question with enough context. Don't over-specify.
+5. **Synthesize.** Rewrite specialist output into a clean, concise response for the user.\
 """
 
 RESEARCHER_DISABLED_INSTRUCTIONS = """
@@ -149,8 +157,6 @@ pal = Team(
     db=agent_db,
     instructions=instructions,
     tools=leader_tools,
-    knowledge=pal_knowledge,
-    search_knowledge=True,
     learning=LearningMachine(
         knowledge=pal_learnings,
         learned_knowledge=LearnedKnowledgeConfig(mode=LearningMode.AGENTIC),

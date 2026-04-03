@@ -85,9 +85,10 @@ def create_ingest_tools(raw_dir: Path):
                 from parallel import Parallel
 
                 client = Parallel(api_key=PARALLEL_API_KEY)
-                result = client.extract(urls=[url])
+                result = client.beta.extract(urls=[url], full_content=True)
                 if result and result.results:
-                    extracted = result.results[0].full_content or result.results[0].text or ""
+                    r = result.results[0]
+                    extracted = r.full_content or ""
             except Exception as e:
                 extracted = f"*(Content extraction failed: {e}. Stub saved — fetch manually.)*"
 
