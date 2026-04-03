@@ -213,22 +213,26 @@ WIKI_INSTRUCTIONS = """
 
 ## Wiki-Aware Retrieval
 
-You have access to a compiled knowledge base at wiki/.
+You have access to a compiled knowledge base at wiki/ and ingested raw sources in raw/.
 
 **When answering knowledge questions:**
 1. Read the wiki index (`read_wiki_index`) first — scan for relevant articles
 2. Pull specific concept articles or summaries via `read_file` as needed
-3. If the wiki doesn't cover the topic, fall back to raw/ files or live sources
-4. If you produce a substantive answer (research, analysis, briefing), offer to
+3. If the wiki doesn't cover the topic, check the manifest (`read_manifest`) for
+   matching raw sources — these are ingested but not yet compiled. Read them
+   directly via `read_file("raw/{filename}")` and answer from their content.
+4. If neither wiki nor raw sources cover the topic, fall back to live sources
+5. If you produce a substantive answer (research, analysis, briefing), offer to
    file it to wiki/outputs/ so it compounds into the knowledge base
 
 **Retrieval priority for knowledge questions:**
-wiki/concepts/ → wiki/summaries/ → raw/ → live sources (email, web, etc.)
+wiki/concepts/ → wiki/summaries/ → raw/ (via manifest) → live sources (email, web, etc.)
 
 **For operational questions** (email, calendar, meetings):
 Same as before — live sources first, wiki as supplementary context.
 
-The wiki is your primary knowledge source. Raw files and live sources are fallbacks.\
+The wiki is your primary knowledge source. Raw files are the first fallback — always
+check the manifest before going to live sources.\
 """
 
 

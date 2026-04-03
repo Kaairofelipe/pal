@@ -22,7 +22,7 @@ WIKI_DIR = PAL_CONTEXT_DIR / "wiki"
 
 
 def build_navigator_tools(knowledge: Knowledge) -> list:
-    """Tools for the Navigator agent — email, calendar, SQL, files, Exa, wiki reading."""
+    """Tools for the Navigator agent — email, calendar, SQL, files, Exa, wiki reading, manifest."""
     tools: list = [
         SQLTools(db_engine=get_sql_engine(), schema=PAL_SCHEMA),
         FileTools(base_dir=PAL_CONTEXT_DIR, enable_delete_file=False),
@@ -33,6 +33,10 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
     # create_wiki_tools returns: [read_index, update_index, read_state, update_state]
     read_wiki_index, _, read_wiki_state, _ = create_wiki_tools(WIKI_DIR)
     tools.extend([read_wiki_index, read_wiki_state])
+
+    # Manifest access — lets Navigator discover ingested raw sources
+    _, _, read_manifest, _ = create_ingest_tools(RAW_DIR)
+    tools.append(read_manifest)
 
     if GOOGLE_INTEGRATION_ENABLED:
         from agno.tools.google.calendar import GoogleCalendarTools
