@@ -185,7 +185,7 @@ Tools: SlackTools (leader-only).
 
 Primary agent for user interaction. Handles email, calendar, SQL, files, web search, and wiki-aware Q&A.
 
-Tools: SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, read_wiki_index, read_wiki_state.
+Tools: SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, read_wiki_index, read_wiki_state, read_manifest.
 
 Navigator cannot post to Slack — that's the leader's job. Slack instructions are always disabled for Navigator regardless of whether `SLACK_TOKEN` is set.
 

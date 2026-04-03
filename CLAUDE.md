@@ -29,7 +29,7 @@ Pal (Team, Coordinate, gpt-5.4)
 ```
 
 - **Pal (leader):** Triages requests, delegates to specialists, posts to Slack. Chains Syncer after file-creating workflows.
-- **Navigator:** SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, wiki read tools
+- **Navigator:** SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, wiki read tools, read_manifest
 - **Researcher:** FileTools, ParallelTools (parallel_search, parallel_extract), update_knowledge, ingest tools (ingest_url with auto-fetch, ingest_text, read_manifest) (conditional — requires PARALLEL_API_KEY)
 - **Compiler:** FileTools, update_knowledge, ingest tools (read_manifest, update_manifest_compiled), wiki tools (read/update index, read/update state)
 - **Linter:** FileTools, MCPTools (Exa), update_knowledge, wiki tools (read index, read/update state)
