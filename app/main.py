@@ -90,6 +90,7 @@ def _register_schedules() -> None:
     from agno.scheduler import ScheduleManager
 
     mgr = ScheduleManager(get_postgres_db())
+    slack_post = "\n\nWhen done, post the results to the #pal-updates Slack channel." if SLACK_TOKEN else ""
 
     mgr.create(
         name="context-refresh",
@@ -111,8 +112,8 @@ def _register_schedules() -> None:
                 "1. Check today's calendar — list events with times, flag any that need prep.\n"
                 "2. Summarize unread or flagged emails (if Gmail is enabled).\n"
                 "3. List my open priorities and action items from recent conversations.\n"
-                "Keep it short — a morning scan, not a full report.\n\n"
-                "When done, post the briefing to the #pal-updates Slack channel."
+                "Keep it short — a morning scan, not a full report."
+                + slack_post
             ),
         },
         timezone="America/New_York",
@@ -148,8 +149,8 @@ def _register_schedules() -> None:
                 "Midday inbox digest:\n"
                 "1. Summarize emails from this morning — group by sender or thread.\n"
                 "2. Flag anything that needs a response today.\n"
-                "3. Note any action items with owners and deadlines.\n\n"
-                "When done, post the digest to the #pal-updates Slack channel."
+                "3. Note any action items with owners and deadlines."
+                + slack_post
             ),
         },
         timezone="America/New_York",
@@ -166,8 +167,8 @@ def _register_schedules() -> None:
                 "Monday learning check-in:\n"
                 "1. Query what you've learned about me recently from pal_learnings.\n"
                 "2. Summarize patterns, preferences, and insights you've picked up.\n"
-                "3. Note anything that seems wrong or worth revisiting.\n\n"
-                "When done, post the summary to the #pal-updates Slack channel."
+                "3. Note anything that seems wrong or worth revisiting."
+                + slack_post
             ),
         },
         timezone="America/New_York",
@@ -185,8 +186,8 @@ def _register_schedules() -> None:
                 "1. Read context/templates/weekly-review.md for the structure.\n"
                 "2. Fill it in based on this week's conversations, decisions, and action items.\n"
                 "3. Save the draft to context/meetings/ using the filename format "
-                "YYYY-MM-DD - weekly-review.md (use today's date).\n\n"
-                "When done, post a summary of the weekly review to the #pal-updates Slack channel."
+                "YYYY-MM-DD - weekly-review.md (use today's date)."
+                + slack_post
             ),
         },
         timezone="America/New_York",
@@ -204,8 +205,8 @@ def _register_schedules() -> None:
                 "1. Check for contradictions, stale articles, missing concepts.\n"
                 "2. Find orphaned and thin articles.\n"
                 "3. Suggest research topics and merge candidates.\n"
-                "4. Write a lint report to context/wiki/lint-report.md.\n\n"
-                "When done, post a summary to the #pal-updates Slack channel."
+                "4. Write a lint report to context/wiki/lint-report.md."
+                + slack_post
             ),
         },
         timezone="America/New_York",
