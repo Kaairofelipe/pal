@@ -26,4 +26,4 @@ Python, TypeScript, PostgreSQL, Docker, Git, GitHub, VS Code
 
 ## Active Projects
 
-- **Pal** — personal context-agent (active, primary focus)
+- **Pal** — personal knowledge agent (active, primary focus)

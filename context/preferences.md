@@ -46,6 +46,7 @@ Pal runs these automatically — no prompting required:
 | Learning summary | 10 AM Monday | Summarize patterns from pal_learnings |
 | Weekly review | 5 PM Friday | Fill weekly-review template, save to meetings/ |
 | Wiki lint | 8 AM Sunday | Wiki health check — find gaps and issues |
+| Sync pull | Every 30 min | Pull remote context/ changes from GitHub |
 
 If a scheduled task produces a file, follow the file conventions above.
 

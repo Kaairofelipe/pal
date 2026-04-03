@@ -35,9 +35,9 @@ User-authored context read on demand via `list_files`, `search_files`, `read_fil
 - **Layout**:
   - `about-me.md` — user background and goals.
   - `preferences.md` — working-style config. Read on first interaction.
-  - `voice/` — channel tone guides (`email.md`, `linkedin-post.md`,
-    `x-post.md`, `slack-message.md`, `document.md`). Always read the matching
-    guide before drafting content.
+  - `voice/` — channel tone guides (`email.md`, `x-post.md`,
+    `slack-message.md`, `document.md`). Always read the matching guide
+    before drafting content.
   - `templates/` — document scaffolds (`meeting-notes.md`, `weekly-review.md`,
     `project-brief.md`). Use as starting structure.
   - `meetings/` — saved meeting notes and weekly reviews. Follow filename

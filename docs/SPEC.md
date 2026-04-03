@@ -93,7 +93,7 @@ Every interaction follows five steps:
 context/
 ├── about-me.md             # User background, goals
 ├── preferences.md          # Working style, file conventions
-├── voice/                  # Tone guides (email, slack, x, linkedin, document)
+├── voice/                  # Tone guides (email, slack, x, document)
 ├── templates/              # Document scaffolds
 ├── meetings/               # Saved meeting notes
 ├── projects/               # Project briefs
