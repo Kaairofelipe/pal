@@ -13,9 +13,10 @@ extraction (parallel_extract).
 from os import getenv
 
 from agno.agent import Agent
+from agno.learn import LearnedKnowledgeConfig, LearningMachine, LearningMode
 from agno.models.openai import OpenAIResponses
 
-from pal.agents.settings import agent_db, pal_knowledge
+from pal.agents.settings import agent_db, pal_knowledge, pal_learnings
 from pal.tools import build_researcher_tools
 
 RESEARCHER_INSTRUCTIONS = """\
@@ -62,6 +63,11 @@ if getenv("PARALLEL_API_KEY"):
         instructions=RESEARCHER_INSTRUCTIONS,
         knowledge=pal_knowledge,
         search_knowledge=True,
+        learning=LearningMachine(
+            knowledge=pal_learnings,
+            learned_knowledge=LearnedKnowledgeConfig(mode=LearningMode.AGENTIC),
+        ),
+        add_learnings_to_context=True,
         tools=build_researcher_tools(pal_knowledge),
         add_datetime_to_context=True,
         markdown=True,

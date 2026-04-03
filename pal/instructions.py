@@ -176,7 +176,7 @@ SLACK_DISABLED_INSTRUCTIONS = """
 ## Slack — Not Configured
 
 If Slack posting is needed, respond exactly:
-> I can't post to Slack yet. Add `SLACK_TOKEN` and restart.
+> Slack isn't set up yet. Follow the setup guide in `docs/SLACK_CONNECT.md` to connect your workspace.
 
 Do not attempt any Slack tool calls.\
 """
@@ -186,8 +186,7 @@ GMAIL_DISABLED_INSTRUCTIONS = """
 ## Email — Not Configured
 
 If email access is needed, respond exactly:
-> I can't access Gmail yet. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, \
-and `GOOGLE_PROJECT_ID` and restart.
+> Gmail isn't set up yet. Follow the setup guide in `docs/GOOGLE_AUTH.md` to connect your Google account.
 
 Do not attempt any email-related tool calls.\
 """
@@ -197,9 +196,7 @@ CALENDAR_DISABLED_INSTRUCTIONS = """
 ## Calendar — Not Configured
 
 If calendar access is needed, respond exactly:
-> I can't access your calendar yet. Add `GOOGLE_CLIENT_ID`, \
-`GOOGLE_CLIENT_SECRET`, and `GOOGLE_PROJECT_ID` and restart.
-> You can still manage calendar items manually in the meantime.
+> Google Calendar isn't set up yet. Follow the setup guide in `docs/GOOGLE_AUTH.md` to connect your Google account.
 
 Do not attempt any calendar-related tool calls.\
 """

@@ -8,10 +8,11 @@ weekly health checks to find gaps, contradictions, and stale articles.
 
 You chat with Pal using Slack, the terminal, or the AgentOS UI. When you ask a question, it navigates across sources to gather context:
 
-1. A compiled wiki of concept articles and source summaries, backed by raw ingested documents.
-2. Gmail, Google Calendar, and Slack — queried through their native interfaces.
-3. A PostgreSQL database of structured data that Pal creates and maintains (notes, people, projects, decisions).
-4. A local file system with your preferences, voice guidelines, and templates.                                                                       5. The web via Exa search.
+1. A knowledge base with raw ingested sources and a compiled wiki of concept articles.
+2. A local file system with preferences, voice guidelines, and templates.
+2. Tools like Gmail, Google Calendar, and Slack.
+3. Self-maintained PostgreSQL database for structured data (notes, people, projects, decisions).
+4. The web via Exa search.
 
 Each source keeps its native query interface. Databases get queried with SQL. Email gets queried by sender and date. Files get navigated by directory structure. The wiki gets navigated by its index. A learning loop ties it together: every interaction improves the next one.
 
@@ -92,7 +93,7 @@ Every interaction follows the same loop:
 
 ### Context Systems
 
-Six systems make up Pal's context graph:
+Five systems make up Pal's context graph, plus external tool integrations:
 
 1. **Knowledge** (`pal_knowledge`): A metadata index of where things live: file manifests, table schemas, source capabilities, cross-source discoveries, wiki articles, raw sources. This is a routing layer that tells Pal where to look.
 
@@ -104,7 +105,7 @@ Six systems make up Pal's context graph:
 
 5. **SQL** (`pal_*` tables): Structured data. Notes, people, projects, and decisions. Pal owns the schema and creates tables on demand.
 
-6. **Tools** (Gmail, Calendar, Slack, Exa): External systems queried through native interfaces.
+External tools (Gmail, Calendar, Slack, Exa) are queried through their native interfaces and activate when configured.
 
 ## Integrations
 

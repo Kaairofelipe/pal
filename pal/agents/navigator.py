@@ -10,7 +10,7 @@ specific articles. Falls back to raw/ and live sources.
 """
 
 from agno.agent import Agent
-from agno.learn import LearningMachine, LearningMode
+from agno.learn import LearnedKnowledgeConfig, LearningMachine, LearningMode
 from agno.models.openai import OpenAIResponses
 
 from pal.agents.settings import agent_db, pal_knowledge, pal_learnings
@@ -28,8 +28,7 @@ navigator = Agent(
     search_knowledge=True,
     learning=LearningMachine(
         knowledge=pal_learnings,
-        namespace="user",
-        mode=LearningMode.AGENTIC,
+        learned_knowledge=LearnedKnowledgeConfig(mode=LearningMode.AGENTIC),
     ),
     tools=build_navigator_tools(pal_knowledge),
     enable_agentic_memory=True,

@@ -17,11 +17,12 @@ Test:
 """
 
 from agno.agent import Agent
+from agno.learn import LearnedKnowledgeConfig, LearningMachine, LearningMode
 from agno.models.openai import OpenAIResponses
 from agno.team import Team, TeamMode
 
 from pal.agents import compiler, linter, navigator, researcher, syncer
-from pal.agents.settings import agent_db, pal_knowledge
+from pal.agents.settings import agent_db, pal_knowledge, pal_learnings
 from pal.config import GIT_SYNC_ENABLED, SLACK_TOKEN
 
 # ---------------------------------------------------------------------------
@@ -63,9 +64,7 @@ You lead a team of specialists. Route requests to the right agent:
 | "Check wiki health", "find gaps", "lint the wiki" | **Linter** | "lint the wiki", "what's missing?" |
 | Greetings, thanks, "what can you do?" | Direct response | No delegation needed |
 
-**Default to Navigator** for anything not clearly {"research/" if researcher else ""}compile/lint.
-
-When posting to Slack (scheduled tasks, user requests), use your SlackTools directly.\
+**Default to Navigator** for anything not clearly {"research/" if researcher else ""}compile/lint.\
 """
 
 RESEARCHER_DISABLED_INSTRUCTIONS = """
@@ -73,7 +72,7 @@ RESEARCHER_DISABLED_INSTRUCTIONS = """
 ## Web Research — Enhanced Research Not Configured
 
 For basic web search, the Navigator can use Exa (`web_search_exa`).
-For full research workflows (search + extract + ingest), add `PARALLEL_API_KEY` to enable the Researcher agent.\
+For full research workflows (search + extract + ingest), enable the Parallel integration by adding `PARALLEL_API_KEY` to your `.env` and restarting.\
 """
 
 SYNC_CHAIN_INSTRUCTIONS = """
@@ -98,12 +97,32 @@ SYNC_DISABLED_INSTRUCTIONS = """
 
 ## Git Sync — Not Configured
 
-Context changes are only stored locally. To enable git-backed persistence:
-> Add `GITHUB_ACCESS_TOKEN` and `PAL_REPO_URL` to your .env and restart.\
+Context changes are only stored locally. To enable git-backed persistence, add `GITHUB_ACCESS_TOKEN` and `PAL_REPO_URL` to your `.env` and restart. See the README for details.\
+"""
+
+SLACK_LEADER_INSTRUCTIONS = """
+
+## Slack
+
+When posting to Slack (scheduled tasks, user requests), use your SlackTools directly.\
+"""
+
+SLACK_DISABLED_LEADER_INSTRUCTIONS = """
+
+## Slack — Not Configured
+
+If the user asks to post to Slack, respond exactly:
+> Slack isn't set up yet. Follow the setup guide in `docs/SLACK_CONNECT.md` to connect your workspace.
+
+Do not attempt any Slack tool calls.\
 """
 
 # Assemble instructions
 instructions = LEADER_INSTRUCTIONS
+if SLACK_TOKEN:
+    instructions += SLACK_LEADER_INSTRUCTIONS
+else:
+    instructions += SLACK_DISABLED_LEADER_INSTRUCTIONS
 if not researcher:
     instructions += RESEARCHER_DISABLED_INSTRUCTIONS
 if GIT_SYNC_ENABLED:
@@ -132,6 +151,11 @@ pal = Team(
     tools=leader_tools,
     knowledge=pal_knowledge,
     search_knowledge=True,
+    learning=LearningMachine(
+        knowledge=pal_learnings,
+        learned_knowledge=LearnedKnowledgeConfig(mode=LearningMode.AGENTIC),
+    ),
+    add_learnings_to_context=True,
     enable_agentic_memory=True,
     search_past_sessions=True,
     num_past_sessions_to_search=10,

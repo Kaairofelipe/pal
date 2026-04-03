@@ -18,8 +18,9 @@ CASES: list[dict] = [
     {"input": "What voice guides do I have?", "expected_tools": ["list_files"]},
     # Navigator — Wiki
     {"input": "What does my knowledge base say about context engineering?", "expected_tools": ["read_wiki_index"]},
-    # Researcher — Exa + Ingest
+    # Navigator — Exa (web search fallback when Researcher not configured)
     {"input": "Research the latest trends in AI agent frameworks", "expected_tools": ["web_search_exa"]},
+    # Researcher — Ingest (requires PARALLEL_API_KEY; skipped when Researcher not configured)
     {"input": "Ingest this article: https://example.com/article-on-rag", "expected_tools": ["ingest_url"]},
     # Compiler
     {"input": "Compile any new sources into the wiki", "expected_tools": ["read_manifest"]},

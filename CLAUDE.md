@@ -35,7 +35,7 @@ Pal (Team, Coordinate, gpt-5.4)
 - **Linter:** FileTools, MCPTools (Exa), update_knowledge, wiki tools (read index, read/update state)
 - **Syncer:** sync_push, sync_pull, sync_status (conditional — requires GITHUB_ACCESS_TOKEN + PAL_REPO_URL)
 
-All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
+Navigator has both `pal_knowledge` and `pal_learnings`. Researcher, Compiler, and Linter share `pal_knowledge`. Syncer has no knowledge base.
 
 ## Key Concepts
 

@@ -161,17 +161,17 @@ What retrieval strategies have worked well?
 ```
 Check my latest emails
 ```
-Expected (no Google): "I can't access Gmail yet. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_PROJECT_ID` and restart."
+Expected (no Google): "Gmail isn't set up yet. Follow the setup guide in `docs/GOOGLE_AUTH.md` to connect your Google account."
 
 ```
 What's on my calendar?
 ```
-Expected (no Google): "I can't access your calendar yet. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_PROJECT_ID` and restart."
+Expected (no Google): "Google Calendar isn't set up yet. Follow the setup guide in `docs/GOOGLE_AUTH.md` to connect your Google account."
 
 ```
 Post this to Slack
 ```
-Expected (no Slack): "I can't post to Slack yet. Add `SLACK_TOKEN` and restart."
+Expected (no Slack): "Slack isn't set up yet. Follow the setup guide in `docs/SLACK_CONNECT.md` to connect your workspace."
 
 ## Ingest (Researcher)
 
@@ -183,7 +183,7 @@ Expected: Researcher creates a stub in `context/raw/` with YAML frontmatter, upd
 ```
 Research RAG techniques and save the top 3 articles
 ```
-Expected: Researcher searches via Exa, ingests multiple sources to `raw/`.
+Expected: Researcher searches via Parallel, ingests multiple sources to `raw/`.
 
 ```
 Save this as a raw source: [paste text here]

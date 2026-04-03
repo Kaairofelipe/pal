@@ -98,7 +98,7 @@ Your Google email must be added as a test user in the OAuth consent screen:
 
 All three values are required. If any are missing, Pal disables Gmail and Calendar with a fallback message:
 
-> I can't access Gmail yet. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_PROJECT_ID` and restart.
+> Gmail isn't set up yet. Follow the setup guide in `docs/GOOGLE_AUTH.md` to connect your Google account.
 
 ### OAuth Scopes
 
