@@ -1,5 +1,9 @@
+# Docker Compose uses .env.local for local development.
+# Production keys go in .env (used by Railway via railway_env.sh).
+
 services:
   pal-db:
+    env_file: .env.local
     image: agnohq/pgvector:18
     container_name: pal-db
     restart: unless-stopped
@@ -15,6 +19,7 @@ services:
       - pal
 
   pal-api:
+    env_file: .env.local
     build:
       context: .
       dockerfile: Dockerfile

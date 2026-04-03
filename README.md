@@ -26,8 +26,8 @@ git clone https://github.com/agno-agi/pal
 cd pal
 
 # Add OPENAI_API_KEY
-cp example.env .env
-# Edit .env and add your key
+cp example.env .env.local
+# Edit .env.local and add your key
 
 # Start the application
 docker compose up -d --build
@@ -162,7 +162,7 @@ GOOGLE_PROJECT_ID="your-google-project-id"
 Run the OAuth script on your local machine:
 
 ```sh
-set -a; source .env; set +a
+set -a; source .env.local; set +a
 python scripts/google_auth.py
 ```
 

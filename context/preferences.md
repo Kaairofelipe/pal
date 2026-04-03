@@ -39,11 +39,13 @@ Pal runs these automatically — no prompting required:
 
 | Task | Schedule | What it does |
 |------|----------|-------------|
+| Context refresh | 8 AM daily | Re-index context files into knowledge |
 | Daily briefing | 8 AM weekdays | Calendar, emails, priorities |
+| Wiki compile | 9 AM daily | Compile new raw sources into wiki articles |
 | Inbox digest | 12 PM weekdays | Morning email summary, flag responses |
-| Weekly review | 5 PM Friday | Fill weekly-review template, save to meetings/ |
-| Context refresh | 8 AM daily | Re-index context files via update_knowledge |
 | Learning summary | 10 AM Monday | Summarize patterns from pal_learnings |
+| Weekly review | 5 PM Friday | Fill weekly-review template, save to meetings/ |
+| Wiki lint | 8 AM Sunday | Wiki health check — find gaps and issues |
 
 If a scheduled task produces a file, follow the file conventions above.
 
