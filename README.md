@@ -2,17 +2,16 @@
 
 Pal is a Personal Agent that Learns how you work by building a compounding knowledge base.
 
-You feed it raw data, and Pal gives you a structured wiki that you can read, query and manage. You chat with Pal using Slack, the terminal or the UI.
+You feed it raw data — articles, papers, notes, URLs — and Pal compiles a structured wiki: extracting concepts, writing summaries, linking related
+articles, and maintaining a master index. The wiki grows whether you're actively using Pal or not. Scheduled tasks compile new sources daily and run
+weekly health checks to find gaps, contradictions, and stale articles.
 
-When you ask a question, Pal navigates a set of heterogeneous sources to gather context:
+You chat with Pal using Slack, the terminal, or the AgentOS UI. When you ask a question, it navigates across sources to gather context:
 
-1. A knowledge base with raw ingested sources and a compiled wiki of concept articles.
-2. A local file system with preferences, voice guidelines, and templates.
-3. Tools like Gmail, Google Calendar, and Slack.
-4. Self-maintained PostgreSQL database for structured data (notes, people, projects, decisions).
-5. The web via Exa search.
-
-When you give Pal a new source document, it ingests the raw material, then compiles it into the wiki — extracting concepts, writing summaries, linking related articles, and updating the main index. The wiki grows whether you're actively using Pal or not: scheduled tasks compile new sources daily and run weekly health checks to find gaps, contradictions, and stale articles.
+1. A compiled wiki of concept articles and source summaries, backed by raw ingested documents.
+2. Gmail, Google Calendar, and Slack — queried through their native interfaces.
+3. A PostgreSQL database of structured data that Pal creates and maintains (notes, people, projects, decisions).
+4. A local file system with your preferences, voice guidelines, and templates.                                                                       5. The web via Exa search.
 
 Each source keeps its native query interface. Databases get queried with SQL. Email gets queried by sender and date. Files get navigated by directory structure. The wiki gets navigated by its index. A learning loop ties it together: every interaction improves the next one.
 

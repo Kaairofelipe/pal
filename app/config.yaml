@@ -3,7 +3,4 @@ chat:
     pal:
       - "What can you do?"
       - "Ingest this article: https://docs.agno.com/agent-os/introduction"
-      - "Compile any new sources into the wiki"
       - "What does my knowledge base say so far?"
-      - "Give me a morning briefing"
-      - "What's the sync status?"

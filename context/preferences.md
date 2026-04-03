@@ -7,7 +7,7 @@ tags: [user-preferences]
 ## Basics
 
 - Timezone: US/Eastern (EST/EDT)
-- Working hours: Mon–Fri, 9:00–20:00
+- Working hours: Mon–Fri, 8:00–20:00
 - Preferred units: imperial
 - Preferred spelling: US
 
