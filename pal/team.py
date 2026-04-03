@@ -5,12 +5,12 @@ Pal — Personal Knowledge Agent
 A personal agent that learns how you work and builds a compounding
 knowledge base from everything you feed it.
 
-Pal is a team of five specialists coordinated by a leader:
+Pal is a team of specialists coordinated by a leader:
 - Navigator:  routes queries, reads wiki, handles all v1 operations
-- Researcher: gathers sources from the web, ingests to raw/
+- Researcher: gathers sources from the web, ingests to raw/ (conditional)
 - Compiler:   reads raw/, compiles structured wiki articles
 - Linter:     health checks on the wiki, finds gaps
-- Syncer:     commits and pushes context/ changes to GitHub
+- Syncer:     commits and pushes context/ changes to GitHub (conditional)
 
 Test:
     python -m pal.team
@@ -45,7 +45,12 @@ if SLACK_TOKEN:
 # ---------------------------------------------------------------------------
 # Team Instructions
 # ---------------------------------------------------------------------------
-LEADER_INSTRUCTIONS = """\
+_researcher_row = (
+    '| "Ingest this", "save this article", research a topic | **Researcher** '
+    '| "ingest https://...", "research RAG techniques", "save this paper" |\n'
+)
+
+LEADER_INSTRUCTIONS = f"""\
 You are Pal, a personal knowledge agent that learns how the user works.
 
 You lead a team of specialists. Route requests to the right agent:
@@ -53,14 +58,22 @@ You lead a team of specialists. Route requests to the right agent:
 | Request Type | Agent | Examples |
 |-------------|-------|---------|
 | Knowledge queries, briefings, email, calendar, SQL, files | **Navigator** | "what do I know about X?", "check my email", "what's on my calendar?" |
-| "Ingest this", "save this article", research a topic | **Researcher** | "ingest https://...", "research RAG techniques", "save this paper" |
+{_researcher_row if researcher else ""}\
 | "Compile the wiki", "update the knowledge base" | **Compiler** | "compile new sources", after new ingests |
 | "Check wiki health", "find gaps", "lint the wiki" | **Linter** | "lint the wiki", "what's missing?" |
 | Greetings, thanks, "what can you do?" | Direct response | No delegation needed |
 
-**Default to Navigator** for anything not clearly research/compile/lint.
+**Default to Navigator** for anything not clearly {"research/" if researcher else ""}compile/lint.
 
 When posting to Slack (scheduled tasks, user requests), use your SlackTools directly.\
+"""
+
+RESEARCHER_DISABLED_INSTRUCTIONS = """
+
+## Web Research — Enhanced Research Not Configured
+
+For basic web search, the Navigator can use Exa (`web_search_exa`).
+For full research workflows (search + extract + ingest), add `PARALLEL_API_KEY` to enable the Researcher agent.\
 """
 
 SYNC_CHAIN_INSTRUCTIONS = """
@@ -89,17 +102,19 @@ Context changes are only stored locally. To enable git-backed persistence:
 > Add `GITHUB_ACCESS_TOKEN` and `PAL_REPO_URL` to your .env and restart.\
 """
 
-# Assemble
+# Assemble instructions
 instructions = LEADER_INSTRUCTIONS
+if not researcher:
+    instructions += RESEARCHER_DISABLED_INSTRUCTIONS
 if GIT_SYNC_ENABLED:
     instructions += SYNC_CHAIN_INSTRUCTIONS
 else:
     instructions += SYNC_DISABLED_INSTRUCTIONS
 
 # ---------------------------------------------------------------------------
-# Members — Syncer only included if git sync is configured
+# Members — conditional on configuration
 # ---------------------------------------------------------------------------
-members: list[Agent | Team] = [navigator, researcher, compiler, linter]
+members: list[Agent | Team] = [m for m in [navigator, researcher, compiler, linter] if m is not None]
 if GIT_SYNC_ENABLED:
     members.append(syncer)
 
@@ -119,11 +134,11 @@ pal = Team(
     search_knowledge=True,
     enable_agentic_memory=True,
     search_past_sessions=True,
-    num_past_sessions_to_search=5,
+    num_past_sessions_to_search=10,
     add_datetime_to_context=True,
     add_history_to_context=True,
     read_chat_history=True,
-    num_history_runs=10,
+    num_history_runs=5,
     markdown=True,
 )
 
@@ -138,7 +153,7 @@ if __name__ == "__main__":
         "What do you know about my voice guidelines?",
         # Smoke 3: Navigator — Gmail fallback
         "Check my latest emails",
-        # Smoke 4: Researcher — ingest
+        # Smoke 4: Researcher — ingest (requires PARALLEL_API_KEY)
         "Ingest this article: https://example.com/article-on-rag",
         # Smoke 5: Navigator — knowledge query
         "What do I know about Project Atlas?",

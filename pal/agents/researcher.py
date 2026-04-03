@@ -5,9 +5,12 @@ Researcher Agent
 Gathers source material from the web and local files, converts to
 clean markdown, saves to raw/ with YAML frontmatter.
 
-Does NOT compile wiki articles, modify wiki/, or interact with
-email/calendar/slack.
+Conditional — only instantiated when PARALLEL_API_KEY is set.
+Uses Parallel for web search (parallel_search) and content
+extraction (parallel_extract).
 """
+
+from os import getenv
 
 from agno.agent import Agent
 from agno.models.openai import OpenAIResponses
@@ -19,10 +22,10 @@ RESEARCHER_INSTRUCTIONS = """\
 You are the Researcher, a specialist in gathering and ingesting source material.
 
 ## Your Job
-1. Fetch content from URLs via web search (web_search_exa)
-2. Convert to clean markdown — strip navigation, ads, headers, footers
+1. Search the web using `parallel_search` to find relevant sources
+2. Extract full content from URLs using `parallel_extract`
 3. Save to context/raw/ using `ingest_text` with proper YAML frontmatter
-4. For URL stubs, use `ingest_url` to record the source for later processing
+4. For quick URL ingestion, use `ingest_url` which auto-fetches content via Parallel
 5. Update pal_knowledge with `Raw: {title}` metadata entries
 
 ## Ingest Rules
@@ -33,6 +36,13 @@ You are the Researcher, a specialist in gathering and ingesting source material.
 - For multi-page sources, summarize and save key sections
 - You can batch-ingest: research a topic and save multiple sources
 
+## Search Strategy
+- Use `parallel_search` with clear objectives to find relevant pages
+- Use `parallel_extract` to get full content from the best results
+- Prefer official documentation over blog posts or forums
+- For error messages, include the fix or workaround
+- Cite sources — always include the URL
+
 ## What You Do NOT Do
 - Do not compile wiki articles — that's the Compiler's job
 - Do not modify anything in context/wiki/
@@ -40,16 +50,19 @@ You are the Researcher, a specialist in gathering and ingesting source material.
 - Do not answer user questions directly — you gather material, the Navigator answers questions\
 """
 
-researcher = Agent(
-    id="researcher",
-    name="Researcher",
-    role="Gathers source material from the web, converts to markdown, saves to raw/",
-    model=OpenAIResponses(id="gpt-5.4"),
-    db=agent_db,
-    instructions=RESEARCHER_INSTRUCTIONS,
-    knowledge=pal_knowledge,
-    search_knowledge=True,
-    tools=build_researcher_tools(pal_knowledge),
-    add_datetime_to_context=True,
-    markdown=True,
-)
+researcher: Agent | None = None
+
+if getenv("PARALLEL_API_KEY"):
+    researcher = Agent(
+        id="researcher",
+        name="Researcher",
+        role="Gathers source material from the web, converts to markdown, saves to raw/",
+        model=OpenAIResponses(id="gpt-5.4"),
+        db=agent_db,
+        instructions=RESEARCHER_INSTRUCTIONS,
+        knowledge=pal_knowledge,
+        search_knowledge=True,
+        tools=build_researcher_tools(pal_knowledge),
+        add_datetime_to_context=True,
+        markdown=True,
+    )

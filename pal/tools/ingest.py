@@ -58,10 +58,9 @@ def create_ingest_tools(raw_dir: Path):
     def ingest_url(url: str, title: str, tags: list[str] | None = None, doc_type: str = "article") -> str:
         """Ingest a URL into the knowledge base raw/ directory.
 
-        Saves the URL as a markdown file with YAML frontmatter in context/raw/.
-        The content should be fetched separately via web_search_exa and then
-        passed to ingest_text, OR you can use this tool to create a stub that
-        records the URL for later processing.
+        Fetches page content via Parallel (if configured) and saves as a
+        markdown file with YAML frontmatter in context/raw/. Falls back to
+        a stub if Parallel is not configured or extraction fails.
 
         Args:
             url: The source URL.
@@ -70,17 +69,35 @@ def create_ingest_tools(raw_dir: Path):
             doc_type: Document type: paper, article, repo, notes, transcript, image.
 
         Returns:
-            Confirmation with the file path.
+            Confirmation with the file path and content status.
         """
+        from pal.config import PARALLEL_API_KEY
+
         slug = _slugify(title)
         filename = f"{slug}.md"
         file_path = raw_dir / filename
-
         frontmatter = _build_frontmatter(title, url, tags or [], doc_type)
-        content = (
-            frontmatter + f"Source: {url}\n\n*(Content pending — use web research to fetch and update this file.)*\n"
-        )
-        file_path.write_text(content)
+
+        # Try to fetch content via Parallel
+        extracted = ""
+        if PARALLEL_API_KEY:
+            try:
+                from parallel import Parallel
+
+                client = Parallel(api_key=PARALLEL_API_KEY)
+                result = client.extract(urls=[url])
+                if result and result.results:
+                    extracted = result.results[0].full_content or result.results[0].text or ""
+            except Exception as e:
+                extracted = f"*(Content extraction failed: {e}. Stub saved — fetch manually.)*"
+
+        if extracted and not extracted.startswith("*(Content extraction failed"):
+            file_path.write_text(frontmatter + extracted + "\n")
+            status = f"Ingested with content: {filename} ({len(extracted)} chars)"
+        else:
+            stub = extracted or f"Source: {url}\n\n*(Content pending — configure PARALLEL_API_KEY or use ingest_text.)*"
+            file_path.write_text(frontmatter + stub + "\n")
+            status = f"Ingested stub: {filename}" + (" (extraction failed)" if extracted else "")
 
         # Update manifest
         manifest = _read_manifest(raw_dir)
@@ -95,7 +112,7 @@ def create_ingest_tools(raw_dir: Path):
         )
         _write_manifest(raw_dir, manifest)
 
-        return f"Ingested URL stub: {filename}. Fetch content via web research and update the file."
+        return status
 
     @tool
     def ingest_text(

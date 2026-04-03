@@ -227,9 +227,24 @@ Thread timestamps map to session IDs, so each Slack thread gets its own conversa
 </details>
 
 <details>
-<summary><strong>Exa Web Research</strong></summary>
+<summary><strong>Parallel Web Research</strong></summary>
 
-Available by default as it's free via their MCP server. Optionally add an API key for authenticated access:
+Parallel enables the Researcher agent with full web search and content extraction. When configured, `ingest_url` automatically fetches page content instead of creating stubs.
+
+```env
+PARALLEL_API_KEY=your-parallel-key
+```
+
+Get a key at [parallel.ai](https://parallel.ai).
+
+Without this key, the Researcher agent is disabled. Navigator and Linter still have basic web search via Exa.
+
+</details>
+
+<details>
+<summary><strong>Exa Web Search</strong></summary>
+
+Available by default as it's free via their MCP server. Used by Navigator and Linter for general web search. Optionally add an API key for authenticated access:
 
 ```env
 EXA_API_KEY=your-exa-key
@@ -286,9 +301,9 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
      │  ├─ Wiki read tools  → read_wiki_index, read_wiki_state
      │  ├─ GmailTools       → Gmail (optional)
      │  └─ CalendarTools    → Google Calendar (optional)
-     ├─ Researcher (pal/agents/researcher.py)
-     │  ├─ FileTools, MCPTools (Exa), update_knowledge
-     │  └─ ingest_url, ingest_text, read_manifest
+     ├─ Researcher (pal/agents/researcher.py) [conditional]
+     │  ├─ FileTools, ParallelTools (search + extract), update_knowledge
+     │  └─ ingest_url (auto-fetch), ingest_text, read_manifest
      ├─ Compiler (pal/agents/compiler.py)
      │  ├─ FileTools, update_knowledge
      │  ├─ read_manifest, update_manifest_compiled
@@ -312,7 +327,8 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 | Raw (`context/raw/`) | Ingested source material — articles, papers, notes | Always |
 | SQL (`pal_*`) | Structured notes, people, projects, decisions | Always |
 | Files (`context/`) | Voice guides, templates, preferences, references, exports | Always |
-| Exa | Web research | Always (API key optional for auth) |
+| Parallel | Web research + content extraction (Researcher) | Requires `PARALLEL_API_KEY` |
+| Exa | General web search (Navigator, Linter) | Always (API key optional for auth) |
 | Slack | Post messages to channels | Requires `SLACK_TOKEN` |
 | Gmail | Search, read, draft, label management | Requires all 3 Google credentials |
 | Calendar | Event lookup, creation, updates | Requires all 3 Google credentials |
@@ -342,7 +358,8 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
 | `OPENAI_API_KEY` | Yes | — | GPT-5.4 |
-| `EXA_API_KEY` | No | `""` | Exa web search auth (tool loads regardless) |
+| `PARALLEL_API_KEY` | No | `""` | Parallel web research — enables Researcher agent |
+| `EXA_API_KEY` | No | `""` | Exa web search for Navigator + Linter (tool loads regardless) |
 | `GOOGLE_CLIENT_ID` | No | `""` | Gmail + Calendar OAuth (all 3 required) |
 | `GOOGLE_CLIENT_SECRET` | No | `""` | Gmail + Calendar OAuth (all 3 required) |
 | `GOOGLE_PROJECT_ID` | No | `""` | Gmail + Calendar OAuth (all 3 required) |

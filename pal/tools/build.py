@@ -3,6 +3,7 @@
 from agno.knowledge import Knowledge
 from agno.tools.file import FileTools
 from agno.tools.mcp import MCPTools
+from agno.tools.parallel import ParallelTools
 from agno.tools.sql import SQLTools
 
 from db import PAL_SCHEMA, get_sql_engine
@@ -44,11 +45,11 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
 
 
 def build_researcher_tools(knowledge: Knowledge) -> list:
-    """Tools for the Researcher agent — web search + ingest to raw/."""
+    """Tools for the Researcher agent — Parallel search/extract + ingest to raw/."""
     ingest_url, ingest_text, read_manifest, _ = create_ingest_tools(RAW_DIR)
     return [
         FileTools(base_dir=PAL_CONTEXT_DIR, enable_delete_file=False),
-        MCPTools(url=EXA_MCP_URL),
+        ParallelTools(),
         create_update_knowledge(knowledge),
         ingest_url,
         ingest_text,

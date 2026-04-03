@@ -30,7 +30,7 @@ Pal (Team, Coordinate, gpt-5.4)
 
 - **Pal (leader):** Triages requests, delegates to specialists, posts to Slack. Chains Syncer after file-creating workflows.
 - **Navigator:** SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, wiki read tools
-- **Researcher:** FileTools, MCPTools (Exa), update_knowledge, ingest tools (ingest_url, ingest_text, read_manifest)
+- **Researcher:** FileTools, ParallelTools (parallel_search, parallel_extract), update_knowledge, ingest tools (ingest_url with auto-fetch, ingest_text, read_manifest) (conditional — requires PARALLEL_API_KEY)
 - **Compiler:** FileTools, update_knowledge, ingest tools (read_manifest, update_manifest_compiled), wiki tools (read/update index, read/update state)
 - **Linter:** FileTools, MCPTools (Exa), update_knowledge, wiki tools (read index, read/update state)
 - **Syncer:** sync_push, sync_pull, sync_status (conditional — requires GITHUB_ACCESS_TOKEN + PAL_REPO_URL)
@@ -185,7 +185,8 @@ All times America/New_York. Results post to `#pal-updates` on Slack if configure
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `OPENAI_API_KEY` | Yes | OpenAI API key (GPT-5.4) |
-| `EXA_API_KEY` | No | Exa web search auth (tool loads regardless) |
+| `PARALLEL_API_KEY` | No | Parallel web research — enables Researcher agent |
+| `EXA_API_KEY` | No | Exa web search for Navigator + Linter (tool loads regardless) |
 | `GOOGLE_CLIENT_ID` | No | Gmail + Calendar OAuth (all 3 required together) |
 | `GOOGLE_CLIENT_SECRET` | No | Gmail + Calendar OAuth |
 | `GOOGLE_PROJECT_ID` | No | Gmail + Calendar OAuth |

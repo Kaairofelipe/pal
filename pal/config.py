@@ -7,6 +7,7 @@ from pal.paths import CONTEXT_DIR
 # Environment
 # ---------------------------------------------------------------------------
 EXA_API_KEY = getenv("EXA_API_KEY", "")
+PARALLEL_API_KEY = getenv("PARALLEL_API_KEY", "")
 
 SLACK_TOKEN = getenv("SLACK_TOKEN", "")
 SLACK_SIGNING_SECRET = getenv("SLACK_SIGNING_SECRET", "")

@@ -126,10 +126,10 @@ context/
 - **Sending**: Leader posts to channels (scheduled tasks, user requests).
 - Requires: `SLACK_TOKEN` + `SLACK_SIGNING_SECRET`.
 
-### 9. Web Research (Exa)
+### 9. Web Research
 
-- Web search via Exa MCP server (always loaded). `EXA_API_KEY` optional for auth.
-- Researcher uses Exa to gather sources for ingestion.
+- **Parallel** (Researcher): Search + extract via `parallel_search` and `parallel_extract`. Requires `PARALLEL_API_KEY`. When configured, Researcher is active and `ingest_url` auto-fetches content.
+- **Exa** (Navigator, Linter): General web search via Exa MCP server (always loaded). `EXA_API_KEY` optional for authenticated access.
 
 ### 10. Scheduled Tasks
 
@@ -172,9 +172,11 @@ Wiki retrieval priority: `wiki/concepts/` → `wiki/summaries/` → `raw/` → l
 
 ### Researcher
 
-Gathers sources from the web, converts to clean markdown, saves to `raw/`.
+Gathers sources from the web, extracts content, converts to clean markdown, saves to `raw/`.
 
-Tools: FileTools, MCPTools (Exa), update_knowledge, ingest_url, ingest_text, read_manifest.
+Tools: FileTools, ParallelTools (parallel_search, parallel_extract), update_knowledge, ingest_url (auto-fetches via Parallel), ingest_text, read_manifest.
+
+Conditional — only instantiated when `PARALLEL_API_KEY` is set. Without it, Navigator handles basic web search via Exa.
 
 Does NOT compile wiki articles, modify wiki/, or interact with email/calendar/slack.
 
