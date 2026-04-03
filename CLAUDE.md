@@ -24,14 +24,16 @@ Pal (Team, Coordinate, gpt-5.4)
 ├── Researcher — web search, source gathering, writes to raw/
 ├── Compiler   — reads raw/, writes wiki articles, maintains index
 ├── Linter     — health checks, finds gaps, suggests research
+├── Syncer     — commits and pushes context/ changes to GitHub (conditional)
 └── [leader responds directly for greetings/simple questions]
 ```
 
-- **Pal (leader):** Triages requests, delegates to specialists, posts to Slack
+- **Pal (leader):** Triages requests, delegates to specialists, posts to Slack. Chains Syncer after file-creating workflows.
 - **Navigator:** SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, wiki read tools
 - **Researcher:** FileTools, MCPTools (Exa), update_knowledge, ingest tools (ingest_url, ingest_text, read_manifest)
 - **Compiler:** FileTools, update_knowledge, ingest tools (read_manifest, update_manifest_compiled), wiki tools (read/update index, read/update state)
 - **Linter:** FileTools, MCPTools (Exa), update_knowledge, wiki tools (read index, read/update state)
+- **Syncer:** sync_push, sync_pull, sync_status (conditional — requires GITHUB_ACCESS_TOKEN + PAL_REPO_URL)
 
 All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 
@@ -45,6 +47,7 @@ All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 - **Execution loop:** Classify → Recall → Read → Act → Learn (Navigator inherits v1 loop + wiki awareness)
 - **Thread-as-session:** Slack thread timestamps = session IDs.
 - **Startup schedule registration:** All scheduled tasks register in `app/main.py` lifespan (idempotent). No need to run `tasks/*.py` separately — they are reference scripts only.
+- **Git-backed persistence:** Context/ is synced to GitHub via the Syncer agent. No volumes needed — git is the persistence layer. Push is event-driven (after work), pull is scheduled (every 30 min). Requires `GITHUB_ACCESS_TOKEN` + `PAL_REPO_URL`.
 - **Production authorization:** `authorization=runtime_env == "prd"` enables RBAC in production. Requires `JWT_VERIFICATION_KEY` from os.agno.com.
 - **Governance:** No email sending (draft only). No file deletion. No cross-user data access. External calendar events require confirmation.
 
@@ -66,11 +69,13 @@ pal/
 │   │   ├── researcher.py    # Researcher agent (web → raw/)
 │   │   ├── compiler.py      # Compiler agent (raw/ → wiki/)
 │   │   ├── linter.py        # Linter agent (wiki health checks)
+│   │   ├── syncer.py        # Syncer agent (git commit + push)
 │   │   └── settings.py      # Shared DB, knowledge bases
 │   └── tools/
 │       ├── knowledge.py     # update_knowledge tool
 │       ├── ingest.py        # ingest_url, ingest_text, manifest tools
 │       ├── wiki.py          # wiki index + state tools
+│       ├── git.py           # git sync tools (push, pull, status)
 │       └── build.py         # Tool assembly per agent role
 ├── db/
 │   ├── session.py           # PostgreSQL session + knowledge factory
@@ -170,6 +175,7 @@ All times America/New_York. Results post to `#pal-updates` on Slack if configure
 | Learning Summary | Monday 10 AM | `0 10 * * 1` | `/teams/pal/runs` |
 | Weekly Review | Friday 5 PM | `0 17 * * 5` | `/teams/pal/runs` |
 | Wiki Lint | Sunday 8 AM | `0 8 * * 0` | `/teams/pal/runs` |
+| Sync Pull | Every 30 min | `*/30 * * * *` | `/sync/pull` |
 
 ## Environment Variables
 
@@ -182,6 +188,8 @@ All times America/New_York. Results post to `#pal-updates` on Slack if configure
 | `GOOGLE_PROJECT_ID` | No | Gmail + Calendar OAuth |
 | `SLACK_TOKEN` | No | Slack bot token (interface + SlackTools) |
 | `SLACK_SIGNING_SECRET` | No | Slack event verification |
+| `GITHUB_ACCESS_TOKEN` | No | Git sync — push context/ to GitHub (both required) |
+| `PAL_REPO_URL` | No | Git sync — repo URL (both required) |
 | `PAL_CONTEXT_DIR` | No | Context directory path (default: `./context`) |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_DATABASE` | No | PostgreSQL config (defaults: ai/ai@localhost:5432/ai) |
 | `PORT` | No | API server port (default: 8000) |

@@ -16,7 +16,7 @@ from agno.os import AgentOS
 
 from app.router import create_router
 from db import get_postgres_db
-from pal.config import SLACK_SIGNING_SECRET, SLACK_TOKEN
+from pal.config import GIT_SYNC_ENABLED, PAL_REPO_URL, SLACK_SIGNING_SECRET, SLACK_TOKEN
 from pal.team import pal
 
 # ---------------------------------------------------------------------------
@@ -180,9 +180,32 @@ def _register_schedules() -> None:
         if_exists="update",
     )
 
+    # Sync pull — every 30 minutes (pull remote changes made locally)
+    if GIT_SYNC_ENABLED:
+        mgr.create(
+            name="sync-pull",
+            cron="*/30 * * * *",
+            endpoint="/sync/pull",
+            payload={},
+            timezone="UTC",
+            description="Pull remote context/ changes from GitHub every 30 minutes",
+            if_exists="update",
+        )
+
+
+def _init_git_sync() -> None:
+    """Initialize context/ as a git repo and pull latest from GitHub."""
+    if not GIT_SYNC_ENABLED:
+        return
+    from pal.tools.git import init_context_repo
+
+    result = init_context_repo(PAL_REPO_URL)
+    print(f"[pal] Git sync: {result}")
+
 
 @asynccontextmanager
 async def lifespan(app):  # type: ignore[no-untyped-def]
+    _init_git_sync()
     _register_schedules()
     yield
 

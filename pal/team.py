@@ -5,11 +5,12 @@ Pal — Personal Knowledge Agent
 A personal agent that learns how you work and builds a compounding
 knowledge base from everything you feed it.
 
-Pal is a team of four specialists coordinated by a leader:
+Pal is a team of five specialists coordinated by a leader:
 - Navigator:  routes queries, reads wiki, handles all v1 operations
 - Researcher: gathers sources from the web, ingests to raw/
 - Compiler:   reads raw/, compiles structured wiki articles
 - Linter:     health checks on the wiki, finds gaps
+- Syncer:     commits and pushes context/ changes to GitHub
 
 Test:
     python -m pal.team
@@ -18,9 +19,9 @@ Test:
 from agno.models.openai import OpenAIResponses
 from agno.team import Team, TeamMode
 
-from pal.agents import compiler, linter, navigator, researcher
+from pal.agents import compiler, linter, navigator, researcher, syncer
 from pal.agents.settings import agent_db, pal_knowledge
-from pal.config import SLACK_TOKEN
+from pal.config import GIT_SYNC_ENABLED, SLACK_TOKEN
 
 # ---------------------------------------------------------------------------
 # Team Leader Tools (Slack — leader-only)
@@ -61,6 +62,46 @@ You lead a team of specialists. Route requests to the right agent:
 When posting to Slack (scheduled tasks, user requests), use your SlackTools directly.\
 """
 
+SYNC_CHAIN_INSTRUCTIONS = """
+
+## Sync Chain
+
+After any workflow that creates or modifies files in context/, **always delegate
+to Syncer as the final step** to commit and push changes to GitHub. This ensures
+the knowledge base is durable and available everywhere.
+
+Chain examples:
+- User ingests a URL → Researcher saves to raw/ → **Syncer pushes**
+- Scheduled compile → Compiler writes wiki articles → **Syncer pushes**
+- Scheduled lint → Linter writes lint report → **Syncer pushes**
+- Navigator saves meeting notes or drafts a file → **Syncer pushes**
+- Weekly review → Navigator writes to meetings/ → **Syncer pushes**
+
+Do NOT skip the Syncer step. Every file change must be pushed.\
+"""
+
+SYNC_DISABLED_INSTRUCTIONS = """
+
+## Git Sync — Not Configured
+
+Context changes are only stored locally. To enable git-backed persistence:
+> Add `GITHUB_ACCESS_TOKEN` and `PAL_REPO_URL` to your .env and restart.\
+"""
+
+# Assemble
+instructions = LEADER_INSTRUCTIONS
+if GIT_SYNC_ENABLED:
+    instructions += SYNC_CHAIN_INSTRUCTIONS
+else:
+    instructions += SYNC_DISABLED_INSTRUCTIONS
+
+# ---------------------------------------------------------------------------
+# Members — Syncer only included if git sync is configured
+# ---------------------------------------------------------------------------
+members = [navigator, researcher, compiler, linter]
+if GIT_SYNC_ENABLED:
+    members.append(syncer)
+
 # ---------------------------------------------------------------------------
 # Create Team
 # ---------------------------------------------------------------------------
@@ -69,9 +110,9 @@ pal = Team(
     name="Pal",
     mode=TeamMode.coordinate,
     model=OpenAIResponses(id="gpt-5.4"),
-    members=[navigator, researcher, compiler, linter],
+    members=members,
     db=agent_db,
-    instructions=LEADER_INSTRUCTIONS,
+    instructions=instructions,
     tools=leader_tools,
     knowledge=pal_knowledge,
     search_knowledge=True,
@@ -106,6 +147,8 @@ if __name__ == "__main__":
         "Compile any new sources into the wiki",
         # Smoke 8: Linter trigger
         "Run a health check on the wiki",
+        # Smoke 9: Syncer — check status
+        "What's the sync status?",
     ]
     for idx, prompt in enumerate(test_cases, start=1):
         print(f"\n--- Pal test case {idx}/{len(test_cases)} ---")

@@ -11,6 +11,7 @@ from pal.config import (
     GOOGLE_INTEGRATION_ENABLED,
     PAL_CONTEXT_DIR,
 )
+from pal.tools.git import create_sync_tools
 from pal.tools.ingest import create_ingest_tools
 from pal.tools.knowledge import create_update_knowledge
 from pal.tools.wiki import create_wiki_tools
@@ -78,3 +79,8 @@ def build_linter_tools(knowledge: Knowledge) -> list:
         read_wiki_state,
         update_wiki_state,
     ]
+
+
+def build_syncer_tools() -> list:
+    """Tools for the Syncer agent — git commit + push context/, pull remote."""
+    return create_sync_tools()

@@ -141,6 +141,7 @@ context/
 | Learning Summary | Monday 10 AM | Weekly learning system summary |
 | Weekly Review | Friday 5 PM | End-of-week review draft |
 | Wiki Lint | Sunday 8 AM | Wiki health check |
+| Sync Pull | Every 30 min | Pull remote context/ changes from GitHub |
 
 ## Agents
 
@@ -194,6 +195,29 @@ Tools: FileTools, MCPTools (Exa), update_knowledge, read_wiki_index, read_wiki_s
 
 Checks: contradictions, stale articles, missing concepts, orphans, thin articles, duplicates, gap analysis.
 
+### Syncer
+
+Commits and pushes context/ changes to GitHub. Called by the leader after any workflow that creates or modifies files. Writes descriptive commit messages.
+
+Tools: sync_push, sync_pull, sync_status.
+
+Conditional — only included if `GITHUB_ACCESS_TOKEN` and `PAL_REPO_URL` are set.
+
+Push is event-driven (chained by leader after work). Pull is scheduled (every 30 min) and runs at startup.
+
+## Git-Backed Persistence
+
+Git replaces volumes as the persistence layer for context/. This enables horizontal scaling (no shared disk), portability (pull locally, read in Obsidian), and durability (GitHub is the backup).
+
+```
+Container startup → git pull (get latest from remote)
+User ingests → Researcher writes to raw/ → Syncer pushes
+Scheduled compile → Compiler writes to wiki/ → Syncer pushes
+User edits locally → git push → Syncer pulls on next cycle (every 30 min)
+```
+
+Requires: `GITHUB_ACCESS_TOKEN` (fine-grained PAT with Contents RW) and `PAL_REPO_URL`.
+
 ## API Endpoints
 
 | Endpoint | Method | Purpose |
@@ -203,6 +227,7 @@ Checks: contradictions, stale articles, missing concepts, orphans, thin articles
 | `/wiki/compile` | POST | Trigger wiki compilation |
 | `/wiki/lint` | POST | Trigger wiki health check |
 | `/wiki/ingest` | POST | Ingest URL or text to raw/ |
+| `/sync/pull` | POST | Pull remote context/ changes from GitHub |
 
 ## Governance
 
@@ -214,7 +239,7 @@ Checks: contradictions, stale articles, missing concepts, orphans, thin articles
 
 ## Startup
 
-All 7 scheduled tasks register at startup via a lifespan context manager in `app/main.py` (idempotent, `if_exists="update"`). The `tasks/*.py` scripts are reference implementations only — they do not need to be run separately.
+All 8 scheduled tasks register at startup via a lifespan context manager in `app/main.py` (idempotent, `if_exists="update"`). The `tasks/*.py` scripts are reference implementations only — they do not need to be run separately.
 
 Production authorization is enabled when `RUNTIME_ENV=prd` via `authorization=runtime_env == "prd"` on AgentOS. This requires a `JWT_VERIFICATION_KEY` from os.agno.com.
 
@@ -227,4 +252,5 @@ Production authorization is enabled when `RUNTIME_ENV=prd` via `authorization=ru
 5. **Incremental compilation.** Wiki compilation only processes new raw files. Never rewrites the whole wiki.
 6. **Index-first routing.** The wiki index is designed to fit in one LLM read for fast article selection.
 7. **Thread-as-session.** Slack thread timestamps map to session IDs.
-8. **Slack is leader-only.** Only the team leader can post to Slack. Member agents (Navigator, Researcher, Compiler, Linter) cannot.
+8. **Slack is leader-only.** Only the team leader can post to Slack. Member agents cannot.
+9. **Git is the persistence layer.** No volumes needed. Context/ is synced to GitHub via the Syncer agent. Push is event-driven, pull is scheduled.
