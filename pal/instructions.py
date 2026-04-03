@@ -229,7 +229,7 @@ The wiki is your primary knowledge source. Raw files and live sources are fallba
 
 
 def build_navigator_instructions() -> str:
-    """Build instructions for the Navigator agent (v1 + wiki-aware retrieval).
+    """Build instructions for the Navigator agent (core ops + wiki-aware retrieval).
 
     Excludes Slack usage instructions — Slack posting is handled by the
     team leader, not the Navigator.

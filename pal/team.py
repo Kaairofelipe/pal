@@ -6,7 +6,7 @@ A personal agent that learns how you work and builds a compounding
 knowledge base from everything you feed it.
 
 Pal is a team of specialists coordinated by a leader:
-- Navigator:  routes queries, reads wiki, handles all v1 operations
+- Navigator:  routes queries, reads wiki, handles email/calendar/SQL/files
 - Researcher: gathers sources from the web, ingests to raw/ (conditional)
 - Compiler:   reads raw/, compiles structured wiki articles
 - Linter:     health checks on the wiki, finds gaps

@@ -44,7 +44,7 @@ All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 - **Dual knowledge system:** `pal_knowledge` (metadata routing) + `pal_learnings` (operational memory). Both PgVector hybrid search.
 - **Wiki index as routing layer:** Navigator reads `wiki/index.md` first for knowledge questions, then pulls specific articles.
 - **Manifest tracking:** `.manifest.json` in raw/ tracks ingest/compile state. Compiler only processes `compiled: false` entries.
-- **Execution loop:** Classify → Recall → Read → Act → Learn (Navigator inherits v1 loop + wiki awareness)
+- **Execution loop:** Classify → Recall → Read → Act → Learn
 - **Thread-as-session:** Slack thread timestamps = session IDs.
 - **Startup schedule registration:** All scheduled tasks register in `app/main.py` lifespan (idempotent, `if_exists="update"`).
 - **Git-backed persistence:** Context/ is synced to GitHub via the Syncer agent. No volumes needed — git is the persistence layer. Push is event-driven (after work), pull is scheduled (every 30 min). Requires `GITHUB_ACCESS_TOKEN` + `PAL_REPO_URL`.
@@ -65,7 +65,7 @@ pal/
 │   ├── instructions.py      # Instruction strings + builders
 │   ├── paths.py             # Shared path constants
 │   ├── agents/
-│   │   ├── navigator.py     # Navigator agent (v1 ops + wiki Q&A)
+│   │   ├── navigator.py     # Navigator agent (core ops + wiki Q&A)
 │   │   ├── researcher.py    # Researcher agent (web → raw/)
 │   │   ├── compiler.py      # Compiler agent (raw/ → wiki/)
 │   │   ├── linter.py        # Linter agent (wiki health checks)

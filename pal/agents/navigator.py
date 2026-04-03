@@ -2,8 +2,8 @@
 Navigator Agent
 ===============
 
-The primary agent users interact with. Handles all v1 operations
-(email, calendar, SQL, files, web research) plus wiki-aware Q&A.
+The primary agent users interact with. Handles email, calendar,
+SQL, files, web research, and wiki-aware Q&A.
 
 Reads the wiki index first for knowledge questions, then pulls
 specific articles. Falls back to raw/ and live sources.
@@ -20,7 +20,7 @@ from pal.tools import build_navigator_tools
 navigator = Agent(
     id="navigator",
     name="Navigator",
-    role="Primary agent for user interaction, knowledge queries, and all v1 operations",
+    role="Primary agent for user interaction, knowledge queries, email, calendar, SQL, files, and wiki Q&A",
     model=OpenAIResponses(id="gpt-5.4"),
     db=agent_db,
     instructions=build_navigator_instructions(),

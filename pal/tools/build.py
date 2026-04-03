@@ -22,7 +22,7 @@ WIKI_DIR = PAL_CONTEXT_DIR / "wiki"
 
 
 def build_navigator_tools(knowledge: Knowledge) -> list:
-    """Tools for the Navigator agent — full v1 toolset + wiki reading."""
+    """Tools for the Navigator agent — email, calendar, SQL, files, Exa, wiki reading."""
     tools: list = [
         SQLTools(db_engine=get_sql_engine(), schema=PAL_SCHEMA),
         FileTools(base_dir=PAL_CONTEXT_DIR, enable_delete_file=False),

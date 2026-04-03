@@ -38,7 +38,7 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 
 ### 1. Knowledge Base Pipeline
 
-The central v2 addition. Raw data flows through a compilation pipeline into a structured wiki:
+Raw data flows through a compilation pipeline into a structured wiki:
 
 ```
 Ingest (Researcher)     →  context/raw/     →  .manifest.json tracks state
@@ -162,7 +162,7 @@ Tools: SlackTools (leader-only).
 
 ### Navigator
 
-Primary agent for user interaction. All v1 operations + wiki-aware Q&A.
+Primary agent for user interaction. Handles email, calendar, SQL, files, web search, and wiki-aware Q&A.
 
 Tools: SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, read_wiki_index, read_wiki_state.
 
