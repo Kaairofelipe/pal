@@ -16,6 +16,7 @@ Test:
     python -m pal.team
 """
 
+from agno.agent import Agent
 from agno.models.openai import OpenAIResponses
 from agno.team import Team, TeamMode
 
@@ -98,7 +99,7 @@ else:
 # ---------------------------------------------------------------------------
 # Members — Syncer only included if git sync is configured
 # ---------------------------------------------------------------------------
-members = [navigator, researcher, compiler, linter]
+members: list[Agent | Team] = [navigator, researcher, compiler, linter]
 if GIT_SYNC_ENABLED:
     members.append(syncer)
 
