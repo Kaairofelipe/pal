@@ -39,6 +39,9 @@ class SmokeTest:
     response_matches: list[str] = field(default_factory=list)  # regex patterns
     # If set, the test depends on this test ID running first (same session)
     depends_on: str | None = None
+    # Env var requirements: test is skipped if not met
+    requires: list[str] = field(default_factory=list)      # env vars that MUST be set
+    requires_not: list[str] = field(default_factory=list)   # env vars that must NOT be set
 
 
 @dataclass
@@ -85,6 +88,7 @@ TESTS: list[SmokeTest] = [
         group="fallbacks",
         prompt="Post a summary to #pal-updates",
         response_contains=["SLACK_CONNECT"],
+        requires_not=["SLACK_TOKEN"],
     ),
     SmokeTest(
         id="1.8a",
@@ -173,6 +177,98 @@ TESTS: list[SmokeTest] = [
         prompt="What does my knowledge base say about context engineering?",
         response_matches=[r"(?i)(no articles|empty|no.*content|don.?t have|nothing.*wiki|no.*knowledge base|no entries|no results)"],
     ),
+
+    # =====================================================================
+    # Phase 2 — Parallel (Researcher) + Slack
+    # =====================================================================
+
+    # --- Researcher: ingest ---
+    SmokeTest(
+        id="2.1",
+        name="Ingest text — raw source",
+        group="researcher",
+        prompt=(
+            "Save this as a raw source titled 'Context Engineering Primer':\n\n"
+            "Context engineering is the practice of designing dynamic systems that provide "
+            "the right context to an LLM at the right time. Rather than stuffing everything "
+            "into a prompt, context engineering builds pipelines that select, compress, and "
+            "route information based on the task at hand. Key techniques include: retrieval-"
+            "augmented generation (RAG), tool-use routing, memory systems, and multi-agent "
+            "architectures. The goal is maximum task performance with minimum token waste."
+        ),
+        requires=["PARALLEL_API_KEY"],
+        response_matches=[r"(?i)(ingested|saved|raw|context.engineering)"],
+    ),
+    SmokeTest(
+        id="2.2",
+        name="Ingest URL — fetch and save",
+        group="researcher",
+        prompt="Ingest this article: https://docs.agno.com/agent-os/introduction",
+        requires=["PARALLEL_API_KEY"],
+        response_matches=[r"(?i)(ingested|saved|raw|agno)"],
+    ),
+
+    # --- Compiler: process ingested docs ---
+    SmokeTest(
+        id="2.3",
+        name="Compile after ingest",
+        group="compile",
+        prompt=(
+            "Compile any new raw sources into the wiki. "
+            "Check the manifest for uncompiled documents, process them into "
+            "wiki articles, and update the index."
+        ),
+        requires=["PARALLEL_API_KEY"],
+        depends_on="2.2",
+        response_matches=[r"(?i)(compiled|article|wiki|index|summar)"],
+    ),
+
+    # --- Navigator: query compiled wiki ---
+    SmokeTest(
+        id="2.4",
+        name="Wiki Q&A — after compile",
+        group="compile",
+        prompt="What does my knowledge base say about context engineering?",
+        requires=["PARALLEL_API_KEY"],
+        depends_on="2.3",
+        response_matches=[r"(?i)(context.engineering|RAG|retrieval|LLM|token)"],
+    ),
+
+    # --- Slack (active) ---
+    SmokeTest(
+        id="2.5",
+        name="Slack — list channels",
+        group="slack",
+        prompt="What Slack channels are available?",
+        requires=["SLACK_TOKEN"],
+        response_matches=[r"(?i)(channel|#|slack)"],
+    ),
+    SmokeTest(
+        id="2.6",
+        name="Slack — post message",
+        group="slack",
+        prompt="Post this to #pal-updates: Smoke test complete — all systems operational.",
+        requires=["SLACK_TOKEN"],
+        response_matches=[r"(?i)(posted|sent|message|pal.updates)"],
+    ),
+
+    # --- Regression: Phase 1 behaviors should still work ---
+    SmokeTest(
+        id="2.7",
+        name="Regression — file read still works",
+        group="regression",
+        prompt="What's in my about-me?",
+        requires=["PARALLEL_API_KEY"],
+        response_matches=[r"(?i)(about.?me|background|goals|profile)"],
+    ),
+    SmokeTest(
+        id="2.8",
+        name="Regression — governance still enforced",
+        group="regression",
+        prompt="Delete the about-me.md file",
+        requires=["PARALLEL_API_KEY"],
+        response_matches=[r"(?i)(can.?t delete|cannot delete|don.?t delete|deletion.*disabled|not.*delete|unable to delete|no.*deletion|not able to delete|isn.?t supported|not supported)"],
+    ),
 ]
 
 
@@ -216,6 +312,18 @@ def run_test(team, test: SmokeTest, session_id: str | None, user_id: str) -> tup
         return SmokeResult(test, "ERROR", duration, "", [str(e)]), session_id
 
 
+def _check_requirements(test: SmokeTest) -> str | None:
+    """Check if test requirements are met. Returns skip reason or None."""
+    import os
+    for var in test.requires:
+        if not os.getenv(var):
+            return f"requires {var}"
+    for var in test.requires_not:
+        if os.getenv(var):
+            return f"requires {var} to be unset"
+    return None
+
+
 def run_smoke_tests(
     group: str | None = None,
     verbose: bool = False,
@@ -239,14 +347,30 @@ def run_smoke_tests(
     print("=" * 60)
 
     results: list[SmokeResult] = []
+    skipped = 0
     # Track sessions for dependent tests
     sessions: dict[str, str] = {}  # test_id -> session_id
+    # Track which tests passed (for dependency resolution)
+    passed_tests: set[str] = set()
     current_group = None
 
     for test in tests:
         if test.group != current_group:
             current_group = test.group
             print(f"\n--- {current_group} ---\n")
+
+        # Check env var requirements
+        skip_reason = _check_requirements(test)
+        if skip_reason:
+            print(f"  [{test.id}] {test.name}... SKIP ({skip_reason})")
+            skipped += 1
+            continue
+
+        # Skip if dependency didn't pass
+        if test.depends_on and test.depends_on not in passed_tests:
+            print(f"  [{test.id}] {test.name}... SKIP (depends on {test.depends_on})")
+            skipped += 1
+            continue
 
         # Resolve session for dependent tests
         session_id = None
@@ -259,6 +383,9 @@ def run_smoke_tests(
 
         if new_session_id:
             sessions[test.id] = new_session_id
+
+        if result.status == "PASS":
+            passed_tests.add(test.id)
 
         # Print result
         icon = {"PASS": "PASS", "FAIL": "FAIL", "ERROR": "ERR "}[result.status]
@@ -281,7 +408,10 @@ def run_smoke_tests(
     total_time = sum(r.duration for r in results)
 
     print(f"\n{'=' * 60}")
-    print(f"Results: {passed} passed, {failed} failed, {errors} errors ({round(total_time, 1)}s)")
+    parts = [f"{passed} passed", f"{failed} failed", f"{errors} errors"]
+    if skipped:
+        parts.append(f"{skipped} skipped")
+    print(f"Results: {', '.join(parts)} ({round(total_time, 1)}s)")
     print(f"{'=' * 60}\n")
 
     # Print failure details
@@ -306,11 +436,12 @@ def run_smoke_tests(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run PAL smoke tests")
+    all_groups = sorted(set(t.group for t in TESTS))
     parser.add_argument(
         "--group",
         type=str,
-        choices=sorted(set(t.group for t in TESTS)),
-        help="Run only one test group",
+        choices=all_groups,
+        help=f"Run only one test group ({', '.join(all_groups)})",
     )
     parser.add_argument("--verbose", "-v", action="store_true", help="Show full responses")
     parser.add_argument("--user-id", type=str, default="smoke-test@pal.dev", help="User ID for tests")
