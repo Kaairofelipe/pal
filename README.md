@@ -1,6 +1,6 @@
-# Pal (Personal knowledge Agent that Learns)
+# PAL (Personal knowledge Agent that Learns)
 
-Pal is a personal knowledge agent that learns how you work and builds a compounding knowledge base.
+PAL is a Personal knowledge Agent that Learns how you work and builds a compounding knowledge base.
 
 Raw data goes in, a structured wiki comes out. Every interaction compounds. Pal writes and maintains the wiki — you read it, query it, and feed it.
 
