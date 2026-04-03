@@ -164,6 +164,8 @@ Primary agent for user interaction. All v1 operations + wiki-aware Q&A.
 
 Tools: SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, read_wiki_index, read_wiki_state.
 
+Navigator cannot post to Slack — that's the leader's job. Slack instructions are always disabled for Navigator regardless of whether `SLACK_TOKEN` is set.
+
 Wiki retrieval priority: `wiki/concepts/` → `wiki/summaries/` → `raw/` → live sources.
 
 ### Researcher
@@ -178,7 +180,7 @@ Does NOT compile wiki articles, modify wiki/, or interact with email/calendar/sl
 
 Reads uncompiled raw documents and produces/updates wiki articles.
 
-Tools: FileTools, update_knowledge, read_manifest, update_manifest_compiled, wiki index/state tools.
+Tools: FileTools, update_knowledge, read_manifest, update_manifest_compiled, read_wiki_index, update_wiki_index, read_wiki_state, update_wiki_state.
 
 Design principles: incremental, additive, source-tracked, index-first.
 
@@ -188,7 +190,7 @@ Does NOT interact with users, query live sources, or run web searches.
 
 Periodic health checks on the wiki.
 
-Tools: FileTools, MCPTools (Exa), update_knowledge, wiki index/state tools.
+Tools: FileTools, MCPTools (Exa), update_knowledge, read_wiki_index, read_wiki_state, update_wiki_state.
 
 Checks: contradictions, stale articles, missing concepts, orphans, thin articles, duplicates, gap analysis.
 
@@ -210,6 +212,12 @@ Checks: contradictions, stale articles, missing concepts, orphans, thin articles
 4. **No email sending.** Send tools excluded. Always create drafts.
 5. **No cross-user data access.** All queries scoped to `user_id`.
 
+## Startup
+
+All 7 scheduled tasks register at startup via a lifespan context manager in `app/main.py` (idempotent, `if_exists="update"`). The `tasks/*.py` scripts are reference implementations only — they do not need to be run separately.
+
+Production authorization is enabled when `RUNTIME_ENV=prd` via `authorization=runtime_env == "prd"` on AgentOS. This requires a `JWT_VERIFICATION_KEY` from os.agno.com.
+
 ## Design Constraints
 
 1. **Navigation over search.** Each source keeps its native query interface.
@@ -219,3 +227,4 @@ Checks: contradictions, stale articles, missing concepts, orphans, thin articles
 5. **Incremental compilation.** Wiki compilation only processes new raw files. Never rewrites the whole wiki.
 6. **Index-first routing.** The wiki index is designed to fit in one LLM read for fast article selection.
 7. **Thread-as-session.** Slack thread timestamps map to session IDs.
+8. **Slack is leader-only.** Only the team leader can post to Slack. Member agents (Navigator, Researcher, Compiler, Linter) cannot.

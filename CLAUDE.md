@@ -31,7 +31,7 @@ Pal (Team, Coordinate, gpt-5.4)
 - **Navigator:** SQLTools, FileTools, MCPTools (Exa), GmailTools, CalendarTools, update_knowledge, wiki read tools
 - **Researcher:** FileTools, MCPTools (Exa), update_knowledge, ingest tools (ingest_url, ingest_text, read_manifest)
 - **Compiler:** FileTools, update_knowledge, ingest tools (read_manifest, update_manifest_compiled), wiki tools (read/update index, read/update state)
-- **Linter:** FileTools, MCPTools (Exa), update_knowledge, wiki tools
+- **Linter:** FileTools, MCPTools (Exa), update_knowledge, wiki tools (read index, read/update state)
 
 All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 
@@ -107,6 +107,14 @@ pal/
 │   ├── GOOGLE_AUTH.md       # Google OAuth setup guide
 │   └── TEST_CASES.md        # Manual test prompts
 ├── scripts/
+│   ├── entrypoint.sh        # Docker entrypoint
+│   ├── google_auth.py       # One-time Google OAuth flow
+│   ├── format.sh            # ruff format + import sorting
+│   ├── validate.sh          # ruff lint + mypy
+│   ├── venv_setup.sh        # Virtual environment setup
+│   ├── railway_up.sh        # First-time Railway deployment
+│   ├── railway_redeploy.sh  # Lightweight redeploy
+│   └── railway_env.sh       # Sync .env to Railway
 ├── compose.yaml
 ├── Dockerfile
 ├── pyproject.toml

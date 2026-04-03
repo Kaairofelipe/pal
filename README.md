@@ -1,12 +1,10 @@
-# PAL (Personal knowledge Agent that Learns)
+# Pal (Personal knowledge Agent that Learns)
 
-PAL is a Personal knowledge Agent that Learns how you work and builds a compounding knowledge base.
+Pal is a Personal knowledge Agent that Learns how you work by building a compounding knowledge base.
 
 Raw data goes in, a structured wiki comes out. Every interaction compounds. Pal writes and maintains the wiki — you read it, query it, and feed it.
 
-> Chat with Pal using Slack, the terminal or the AgetnOS UI.
-
-It navigates a set of heterogeneous sources to gather context:
+Chat with Pal using Slack, the terminal or the AgentOS UI. It navigates a set of heterogeneous sources to gather context:
 
 1. A **knowledge base** with raw ingested sources and a compiled wiki of concept articles.
 2. A local file system with preferences, voice guidelines, and templates.
@@ -294,7 +292,7 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
      │  └─ Wiki tools (read/update index, read/update state)
      └─ Linter (pal/agents/linter.py)
         ├─ FileTools, MCPTools (Exa), update_knowledge
-        └─ Wiki tools (read/update index, read/update state)
+        └─ Wiki tools (read index, read/update state)
 
      Leader tools: SlackTools (post to channels)
      Knowledge:    pal_knowledge (metadata routing)
