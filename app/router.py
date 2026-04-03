@@ -49,11 +49,11 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
         return {"status": "completed", "force": body.force, "response": content}
 
     @router.post("/wiki/lint")
-    def lint_wiki():
+    async def lint_wiki():
         """Trigger wiki health check."""
         from pal.team import pal
 
-        response = pal.run("Run a health check on the wiki. Write a lint report.")
+        response = await pal.arun("Run a health check on the wiki. Write a lint report.")
         content = response.content if response else "No response"
         return {"status": "completed", "response": content}
 
@@ -64,13 +64,13 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
             return JSONResponse(content={"error": "Either url or text is required"}, status_code=400)
 
         from pal.config import PAL_CONTEXT_DIR
-        from pal.tools.ingest import create_ingest_tools
+        from pal.tools.ingest import _do_ingest_text, _do_ingest_url
 
         raw_dir = PAL_CONTEXT_DIR / "raw"
-        ingest_url_tool, ingest_text_tool, _, _ = create_ingest_tools(raw_dir)
 
         if body.text:
-            result = ingest_text_tool(
+            result = _do_ingest_text(
+                raw_dir=raw_dir,
                 title=body.title,
                 content=body.text,
                 source=body.url or "api",
@@ -78,7 +78,8 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
                 doc_type=body.doc_type,
             )
         else:
-            result = ingest_url_tool(
+            result = _do_ingest_url(
+                raw_dir=raw_dir,
                 url=body.url,
                 title=body.title,
                 tags=body.tags or None,

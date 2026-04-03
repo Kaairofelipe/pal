@@ -44,6 +44,80 @@ def _build_frontmatter(title: str, source: str, tags: list[str], doc_type: str) 
     )
 
 
+def _do_ingest_url(raw_dir: Path, url: str, title: str, tags: list[str] | None = None, doc_type: str = "article") -> str:
+    """Core ingest-URL logic (callable directly and via @tool wrapper)."""
+    from pal.config import PARALLEL_API_KEY
+
+    slug = _slugify(title)
+    filename = f"{slug}.md"
+    file_path = raw_dir / filename
+    frontmatter = _build_frontmatter(title, url, tags or [], doc_type)
+
+    # Try to fetch content via Parallel
+    extracted = ""
+    if PARALLEL_API_KEY:
+        try:
+            from parallel import Parallel
+
+            client = Parallel(api_key=PARALLEL_API_KEY)
+            result = client.beta.extract(urls=[url], full_content=True)
+            if result and result.results:
+                r = result.results[0]
+                extracted = r.full_content or ""
+        except Exception as e:
+            extracted = f"*(Content extraction failed: {e}. Stub saved — fetch manually.)*"
+
+    if extracted and not extracted.startswith("*(Content extraction failed"):
+        file_path.write_text(frontmatter + extracted + "\n")
+        status = f"Ingested with content: {filename} ({len(extracted)} chars)"
+    else:
+        stub = extracted or f"Source: {url}\n\n*(Content pending — configure PARALLEL_API_KEY or use ingest_text.)*"
+        file_path.write_text(frontmatter + stub + "\n")
+        status = f"Ingested stub: {filename}" + (" (extraction failed)" if extracted else "")
+
+    # Update manifest
+    manifest = _read_manifest(raw_dir)
+    manifest.append(
+        {
+            "file": filename,
+            "title": title,
+            "source": url,
+            "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "compiled": False,
+        }
+    )
+    _write_manifest(raw_dir, manifest)
+
+    return status
+
+
+def _do_ingest_text(
+    raw_dir: Path, title: str, content: str, source: str = "user", tags: list[str] | None = None, doc_type: str = "notes"
+) -> str:
+    """Core ingest-text logic (callable directly and via @tool wrapper)."""
+    slug = _slugify(title)
+    filename = f"{slug}.md"
+    file_path = raw_dir / filename
+
+    frontmatter = _build_frontmatter(title, source, tags or [], doc_type)
+    file_path.write_text(frontmatter + content + "\n")
+
+    # Update manifest
+    manifest = _read_manifest(raw_dir)
+    manifest.append(
+        {
+            "file": filename,
+            "title": title,
+            "source": source,
+            "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "compiled": False,
+        }
+    )
+    _write_manifest(raw_dir, manifest)
+
+    return f"Ingested: {filename} ({len(content)} chars)"
+
+
 def create_ingest_tools(raw_dir: Path):
     """Create ingest tools bound to the raw/ directory.
 
@@ -71,49 +145,7 @@ def create_ingest_tools(raw_dir: Path):
         Returns:
             Confirmation with the file path and content status.
         """
-        from pal.config import PARALLEL_API_KEY
-
-        slug = _slugify(title)
-        filename = f"{slug}.md"
-        file_path = raw_dir / filename
-        frontmatter = _build_frontmatter(title, url, tags or [], doc_type)
-
-        # Try to fetch content via Parallel
-        extracted = ""
-        if PARALLEL_API_KEY:
-            try:
-                from parallel import Parallel
-
-                client = Parallel(api_key=PARALLEL_API_KEY)
-                result = client.beta.extract(urls=[url], full_content=True)
-                if result and result.results:
-                    r = result.results[0]
-                    extracted = r.full_content or ""
-            except Exception as e:
-                extracted = f"*(Content extraction failed: {e}. Stub saved — fetch manually.)*"
-
-        if extracted and not extracted.startswith("*(Content extraction failed"):
-            file_path.write_text(frontmatter + extracted + "\n")
-            status = f"Ingested with content: {filename} ({len(extracted)} chars)"
-        else:
-            stub = extracted or f"Source: {url}\n\n*(Content pending — configure PARALLEL_API_KEY or use ingest_text.)*"
-            file_path.write_text(frontmatter + stub + "\n")
-            status = f"Ingested stub: {filename}" + (" (extraction failed)" if extracted else "")
-
-        # Update manifest
-        manifest = _read_manifest(raw_dir)
-        manifest.append(
-            {
-                "file": filename,
-                "title": title,
-                "source": url,
-                "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "compiled": False,
-            }
-        )
-        _write_manifest(raw_dir, manifest)
-
-        return status
+        return _do_ingest_url(raw_dir, url, title, tags, doc_type)
 
     @tool
     def ingest_text(
@@ -135,27 +167,7 @@ def create_ingest_tools(raw_dir: Path):
         Returns:
             Confirmation with the file path.
         """
-        slug = _slugify(title)
-        filename = f"{slug}.md"
-        file_path = raw_dir / filename
-
-        frontmatter = _build_frontmatter(title, source, tags or [], doc_type)
-        file_path.write_text(frontmatter + content + "\n")
-
-        # Update manifest
-        manifest = _read_manifest(raw_dir)
-        manifest.append(
-            {
-                "file": filename,
-                "title": title,
-                "source": source,
-                "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "compiled": False,
-            }
-        )
-        _write_manifest(raw_dir, manifest)
-
-        return f"Ingested: {filename} ({len(content)} chars)"
+        return _do_ingest_text(raw_dir, title, content, source, tags, doc_type)
 
     @tool
     def read_manifest() -> str:

@@ -79,7 +79,7 @@ Intent classification determines which sources to check:
 Every interaction follows five steps:
 
 1. **Classify** — Determine intent from the user request.
-2. **Recall** — Search knowledge, learnings, wiki index, and files.
+2. **Recall** — Query SQL tables first (for retrieve/connect), then search knowledge, learnings, wiki index, and files.
 3. **Read** — Pull from identified sources. Wiki-first for knowledge questions.
 4. **Act** — Execute tool calls.
 5. **Learn** — Save discoveries, retrieval strategies, and patterns.

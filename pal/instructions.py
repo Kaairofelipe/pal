@@ -77,6 +77,7 @@ Determine intent and which sources to check:
 | `research` | Exa (+ SQL to save) | Search, summarize, optionally save. |
 | `file_read` / `file_write` | Files | Read or write context directory. |
 | `email_read` / `email_draft` | Gmail + Files (voice) | Search/read or draft. |
+| `draft` | Files (voice) | Read the matching voice guide first, then draft. Applies to Slack, X, documents — any content creation. |
 | `calendar_read` / `calendar_write` | Calendar | View schedule or create events. |
 | `organize` | SQL | Propose restructuring, execute on confirmation. |
 | `meta` | Knowledge + Learnings | Questions about Pal itself. |
@@ -92,6 +93,11 @@ knowledge; a `connect` needs knowledge, learnings, and files.
    entry exists for this topic, use it to target retrieval directly.**
 2. `search_learnings` — retrieval strategies, corrections.
 3. `search_files` — matching context files. (Skip for pure captures.)
+4. **SQL** — For `retrieve` or `connect` about a person, project, or entity,
+   query `pal_*` tables by tag and content: `SELECT * FROM pal_notes WHERE
+   '{{topic}}' = ANY(tags) AND user_id = '{{user_id}}'`. Notes, people,
+   projects, and decisions live in SQL — they won't appear in knowledge
+   search or file search.
 
 If recall returns nothing, this is a cold start — proceed carefully, then save
 what you learn. If recall returns conflicts, `Correction:` wins, then most
@@ -115,13 +121,14 @@ For meeting prep, project status, person briefing:
 Execute. Governance rules apply.
 
 ### 5. Learn
-After meaningful interactions (not quick captures), update systems:
+After meaningful interactions, update systems:
 - New table → `update_knowledge("Schema: pal_X", "Columns: ...")`
 - File discovered → `update_knowledge("File: name.md", "...")`
 - Cross-source success → `update_knowledge("Discovery: Topic", "Found in...")`
 - Strategy worked → `save_learning("Retrieval: ...", "...")`
 - User corrected you → `save_learning("Correction: ...", "...")`
 - Behavioral pattern → `save_learning("Pattern: ...", "...")`
+- **Capture with named entity** → `update_knowledge("Discovery: {{name}}", "Found in pal_notes, tagged {{tags}}")` so future queries about this person/project route directly to SQL.
 
 --------------------------------
 
