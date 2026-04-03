@@ -34,6 +34,8 @@ AgentOS (app/main.py)  [scheduler=True, tracing=True]
 - **Container**: Docker + Docker Compose
 - **Language**: Python 3.12+, managed with `uv`
 
+**Database layout**: User-created SQL tables (`pal_notes`, `pal_people`, etc.) live in a separate `pal` PostgreSQL schema, isolated from Agno framework tables in the default schema. The SQL engine bootstraps the schema at startup (`CREATE SCHEMA IF NOT EXISTS pal`) and sets `search_path=pal,public` so agents query user tables by default.
+
 ## Core Capabilities
 
 ### 1. Knowledge Base Pipeline
@@ -87,7 +89,22 @@ Every interaction follows five steps:
 - **`pal_knowledge`** — Metadata index (routing layer). File manifests (`File:`), table schemas (`Schema:`), source capabilities (`Source:`), cross-source discoveries (`Discovery:`), wiki articles (`Wiki:`), raw sources (`Raw:`).
 - **`pal_learnings`** — Operational memory. Retrieval strategies (`Retrieval:`), recurring patterns (`Pattern:`), explicit user corrections (`Correction:`). Corrections always take priority.
 
-### 5. Context Directory
+**Bootstrap**: `context/load_context.py` populates `pal_knowledge` on first run by scanning the context directory, parsing YAML frontmatter for tags, and inserting `File:` metadata entries. This is the bootstrap step that makes Navigator's recall work — without it, the knowledge routing layer is empty. Supports `--recreate` (clear and reload) and `--dry-run` (preview). Also exposed via `/context/reload` endpoint and scheduled daily.
+
+### 5. Learning System
+
+Navigator uses Agno's `LearningMachine` with `AGENTIC` mode — the agent autonomously decides what to learn from each interaction and saves it to `pal_learnings`. This is the mechanism behind the "learns how you work" promise. Manual learning via `save_learning` tool calls is supplementary.
+
+### 6. Agent Memory Tiers
+
+Not all agents need memory. The team uses a tiered approach:
+
+- **Leader + Navigator**: Full memory — agentic memory, past session search, chat history. These are the agents with user-facing continuity across conversations.
+- **Researcher, Compiler, Linter, Syncer**: Datetime context only. No memory, no session search. These are stateless workers that get fresh context per invocation.
+
+This keeps worker agents fast and focused while the user-facing agents maintain conversational continuity.
+
+### 7. Context Directory
 
 ```
 context/
@@ -108,41 +125,45 @@ context/
     └── outputs/            # Filed query results and reports
 ```
 
-### 6. Email (Gmail)
+### 8. Email (Gmail)
 
 - Search, read threads, create drafts, manage labels.
 - Send is disabled at the code level. Always creates drafts.
 - Requires: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_PROJECT_ID`.
 
-### 7. Calendar (Google Calendar)
+### 9. Calendar (Google Calendar)
 
 - View schedule, create events, update events, find available slots.
 - Events with external attendees require user confirmation.
 - Requires: same three Google credentials as Gmail.
 
-### 8. Slack
+### 10. Slack
 
 - **Receiving**: DMs, @mentions, thread replies. Each thread = session.
 - **Sending**: Leader posts to channels (scheduled tasks, user requests).
 - Requires: `SLACK_TOKEN` + `SLACK_SIGNING_SECRET`.
 
-### 9. Web Research
+### 11. Web Research
 
 - **Parallel** (Researcher): Search + extract via `parallel_search` and `parallel_extract`. Requires `PARALLEL_API_KEY`. When configured, Researcher is active and `ingest_url` auto-fetches content.
 - **Exa** (Navigator, Linter): General web search via Exa MCP server (always loaded). `EXA_API_KEY` optional for authenticated access.
 
-### 10. Scheduled Tasks
+### 12. Scheduled Tasks
 
-| Task | Schedule | Description |
-|------|----------|-------------|
-| Context Refresh | Daily 8 AM | Re-indexes context files into knowledge |
-| Daily Briefing | Weekdays 8 AM | Calendar, emails, priorities |
-| Wiki Compile | Daily 9 AM | Process new raw/ files into wiki articles |
-| Inbox Digest | Weekdays 12 PM | Midday email digest |
-| Learning Summary | Monday 10 AM | Weekly learning system summary |
-| Weekly Review | Friday 5 PM | End-of-week review draft |
-| Wiki Lint | Sunday 8 AM | Wiki health check |
-| Sync Pull | Every 30 min | Pull remote context/ changes from GitHub |
+| Task | Schedule | Endpoint | Description |
+|------|----------|----------|-------------|
+| Context Refresh | Daily 8 AM | `/context/reload` | Re-indexes context files into knowledge |
+| Daily Briefing | Weekdays 8 AM | `/teams/pal/runs` | Calendar, emails, priorities |
+| Wiki Compile | Daily 9 AM | `/teams/pal/runs` | Process new raw/ files into wiki articles |
+| Inbox Digest | Weekdays 12 PM | `/teams/pal/runs` | Midday email digest |
+| Learning Summary | Monday 10 AM | `/teams/pal/runs` | Weekly learning system summary |
+| Weekly Review | Friday 5 PM | `/teams/pal/runs` | End-of-week review draft |
+| Wiki Lint | Sunday 8 AM | `/teams/pal/runs` | Wiki health check |
+| Sync Pull | Every 30 min | `/sync/pull` | Pull remote context/ changes from GitHub |
+
+**Routing**: Most tasks go through `/teams/pal/runs` (full team orchestration — leader routes to the right agent). Context Refresh and Sync Pull hit direct endpoints that bypass the team.
+
+**Slack post-back**: When `SLACK_TOKEN` is set, team-routed tasks append "post the results to #pal-updates" to their prompt so the leader posts a summary after completion.
 
 ## Agents
 

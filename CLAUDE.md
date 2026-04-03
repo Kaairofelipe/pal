@@ -112,14 +112,16 @@ pal/
 │   ├── GOOGLE_AUTH.md       # Google OAuth setup guide
 │   └── TEST_CASES.md        # Manual test prompts
 ├── scripts/
-│   ├── entrypoint.sh        # Docker entrypoint
-│   ├── google_auth.py       # One-time Google OAuth flow
-│   ├── format.sh            # ruff format + import sorting
-│   ├── validate.sh          # ruff lint + mypy
-│   ├── venv_setup.sh        # Virtual environment setup
-│   ├── railway_up.sh        # First-time Railway deployment
-│   ├── railway_redeploy.sh  # Lightweight redeploy
-│   └── railway_env.sh       # Sync .env to Railway
+│   ├── entrypoint.sh           # Docker entrypoint
+│   ├── google_auth.py          # One-time Google OAuth flow
+│   ├── format.sh               # ruff format + import sorting
+│   ├── validate.sh             # ruff lint + mypy
+│   ├── venv_setup.sh           # Virtual environment setup
+│   ├── build_image.sh          # Multi-arch Docker image build
+│   ├── generate_requirements.sh # uv pip compile → requirements.txt
+│   ├── railway_up.sh           # First-time Railway deployment
+│   ├── railway_redeploy.sh     # Lightweight redeploy
+│   └── railway_env.sh          # Sync .env to Railway
 ├── compose.yaml
 ├── Dockerfile
 ├── pyproject.toml
