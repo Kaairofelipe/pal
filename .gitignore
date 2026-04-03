@@ -60,7 +60,7 @@ Thumbs.db
 # Project-specific
 # =========================
 tmp
-token.json
+token*.json
 compose.override.yaml
 .env.production
 

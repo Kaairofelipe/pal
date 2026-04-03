@@ -1,25 +1,36 @@
 #!/usr/bin/env python3
 #
-# Generate token.json for Gmail + Calendar OAuth.
+# Generate separate token files for Gmail and Calendar OAuth.
 # Run on the HOST (not inside Docker) — opens a browser for Google consent.
 #
 # Usage:
-#     python scripts/google_auth.py
+#     python scripts/google_auth.py           # Generate both tokens
+#     python scripts/google_auth.py gmail     # Gmail only
+#     python scripts/google_auth.py calendar  # Calendar only
 #
 
+import sys
 from os import getenv
 from pathlib import Path
 
 from google_auth_oauthlib.flow import InstalledAppFlow  # type: ignore[import-untyped]
 
-SCOPES = [
+ROOT = Path(__file__).parent.parent
+
+GMAIL_SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",
     "https://www.googleapis.com/auth/gmail.modify",
     "https://www.googleapis.com/auth/gmail.compose",
+]
+
+CALENDAR_SCOPES = [
     "https://www.googleapis.com/auth/calendar",
 ]
 
-TOKEN_PATH = Path(__file__).parent.parent / "token.json"
+TOKENS = {
+    "gmail": (GMAIL_SCOPES, ROOT / "token_gmail.json"),
+    "calendar": (CALENDAR_SCOPES, ROOT / "token_calendar.json"),
+}
 
 client_config = {
     "installed": {
@@ -36,13 +47,26 @@ client_config = {
 if not client_config["installed"]["client_id"]:
     raise SystemExit("GOOGLE_CLIENT_ID not set. Export Google env vars first.")
 
-print(f"Requesting scopes: {SCOPES}")
-print("Opening browser for Google consent...")
 
-flow = InstalledAppFlow.from_client_config(client_config, SCOPES)
-# prompt='consent' forces Google to return a refresh_token even on re-auth
-creds = flow.run_local_server(port=8080, bind_addr="localhost", prompt="consent")
+def generate_token(name: str, scopes: list, token_path: Path) -> None:
+    print(f"\n--- {name.title()} ---")
+    print(f"Scopes: {scopes}")
+    print("Opening browser for Google consent...")
+    flow = InstalledAppFlow.from_client_config(client_config, scopes)
+    # prompt='consent' forces Google to return a refresh_token even on re-auth
+    creds = flow.run_local_server(port=8080, bind_addr="localhost", prompt="consent")
+    token_path.write_text(creds.to_json())
+    print(f"Token saved to: {token_path}")
 
-TOKEN_PATH.write_text(creds.to_json())
-print(f"\nToken saved to: {TOKEN_PATH}")
-print("Gmail + Calendar scopes authorized.")
+
+# Which tokens to generate
+targets = sys.argv[1:] if len(sys.argv) > 1 else list(TOKENS.keys())
+
+for target in targets:
+    if target not in TOKENS:
+        print(f"Unknown target: {target}. Choose from: {list(TOKENS.keys())}")
+        sys.exit(1)
+    scopes, path = TOKENS[target]
+    generate_token(target, scopes, path)
+
+print("\nDone.")

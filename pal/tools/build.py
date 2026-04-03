@@ -12,6 +12,7 @@ from pal.config import (
     GOOGLE_INTEGRATION_ENABLED,
     PAL_CONTEXT_DIR,
 )
+from pal.paths import REPO_ROOT
 from pal.tools.git import create_sync_tools
 from pal.tools.ingest import create_ingest_tools
 from pal.tools.knowledge import create_update_knowledge
@@ -42,8 +43,8 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
         from agno.tools.google.calendar import GoogleCalendarTools
         from agno.tools.google.gmail import GmailTools
 
-        tools.append(GmailTools(send_email=False, send_email_reply=False, list_labels=True))
-        tools.append(GoogleCalendarTools(allow_update=True, quick_add_event=True))
+        tools.append(GmailTools(send_email=False, send_email_reply=False, list_labels=True, token_path=str(REPO_ROOT / "token_gmail.json")))
+        tools.append(GoogleCalendarTools(allow_update=True, quick_add_event=True, token_path=str(REPO_ROOT / "token_calendar.json")))
 
     return tools
 
