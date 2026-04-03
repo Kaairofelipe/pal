@@ -239,26 +239,6 @@ The wiki is your primary knowledge source. Raw files and live sources are fallba
 """
 
 
-def build_instructions() -> str:
-    from pal.config import GOOGLE_INTEGRATION_ENABLED, SLACK_TOKEN
-
-    parts = [BASE_INSTRUCTIONS, EXA_INSTRUCTIONS]
-
-    if SLACK_TOKEN:
-        parts.append(SLACK_INSTRUCTIONS)
-    else:
-        parts.append(SLACK_DISABLED_INSTRUCTIONS)
-
-    if GOOGLE_INTEGRATION_ENABLED:
-        parts.append(GMAIL_INSTRUCTIONS)
-        parts.append(CALENDAR_INSTRUCTIONS)
-    else:
-        parts.append(GMAIL_DISABLED_INSTRUCTIONS)
-        parts.append(CALENDAR_DISABLED_INSTRUCTIONS)
-
-    return "".join(parts)
-
-
 def build_navigator_instructions() -> str:
     """Build instructions for the Navigator agent (v1 + wiki-aware retrieval).
 

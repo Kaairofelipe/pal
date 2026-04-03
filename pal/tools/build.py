@@ -29,7 +29,7 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
         MCPTools(url=EXA_MCP_URL),
     ]
 
-    # Wiki read tools (Navigator reads the index, doesn't write it)
+    # create_wiki_tools returns: [read_index, update_index, read_state, update_state]
     read_wiki_index, _, read_wiki_state, _ = create_wiki_tools(WIKI_DIR)
     tools.extend([read_wiki_index, read_wiki_state])
 

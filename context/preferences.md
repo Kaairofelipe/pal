@@ -42,7 +42,7 @@ Pal runs these automatically — no prompting required:
 | Context refresh | 8 AM daily | Re-index context files into knowledge |
 | Daily briefing | 8 AM weekdays | Calendar, emails, priorities |
 | Wiki compile | 9 AM daily | Compile new raw sources into wiki articles |
-| Inbox digest | 12 PM weekdays | Morning email summary, flag responses |
+| Inbox digest | 12 PM weekdays | Midday email digest, flag responses |
 | Learning summary | 10 AM Monday | Summarize patterns from pal_learnings |
 | Weekly review | 5 PM Friday | Fill weekly-review template, save to meetings/ |
 | Wiki lint | 8 AM Sunday | Wiki health check — find gaps and issues |

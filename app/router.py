@@ -60,56 +60,45 @@ def create_router(settings: AgnoAPISettings) -> APIRouter:
     @router.post("/wiki/ingest")
     def ingest_to_wiki(body: WikiIngestRequest):
         """Ingest a URL or text into raw/."""
-        from datetime import datetime, timezone
-
-        from pal.config import PAL_CONTEXT_DIR
-        from pal.tools.ingest import _build_frontmatter, _read_manifest, _slugify, _write_manifest
-
         if not body.text and not body.url:
             return JSONResponse(content={"error": "Either url or text is required"}, status_code=400)
 
-        raw_dir = PAL_CONTEXT_DIR / "raw"
-        slug = _slugify(body.title)
-        filename = f"{slug}.md"
-        file_path = raw_dir / filename
+        from pal.config import PAL_CONTEXT_DIR
+        from pal.tools.ingest import create_ingest_tools
 
-        source = body.url or "api"
-        frontmatter = _build_frontmatter(body.title, source, body.tags, body.doc_type)
+        raw_dir = PAL_CONTEXT_DIR / "raw"
+        ingest_url_tool, ingest_text_tool, _, _ = create_ingest_tools(raw_dir)
 
         if body.text:
-            file_path.write_text(frontmatter + body.text + "\n")
+            result = ingest_text_tool(
+                title=body.title,
+                content=body.text,
+                source=body.url or "api",
+                tags=body.tags or None,
+                doc_type=body.doc_type,
+            )
         else:
-            file_path.write_text(
-                frontmatter
-                + f"Source: {body.url}\n\n*(Content pending — use web research to fetch and update this file.)*\n"
+            result = ingest_url_tool(
+                url=body.url,
+                title=body.title,
+                tags=body.tags or None,
+                doc_type=body.doc_type,
             )
 
-        manifest = _read_manifest(raw_dir)
-        manifest.append(
-            {
-                "file": filename,
-                "title": body.title,
-                "source": source,
-                "ingested": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "compiled": False,
-            }
-        )
-        _write_manifest(raw_dir, manifest)
-
-        return {"status": "ingested", "file": filename, "source": source}
+        return {"status": "ingested", "result": result}
 
     @router.post("/sync/pull")
     def sync_pull():
         """Pull latest context/ changes from GitHub."""
         from pal.config import GIT_SYNC_ENABLED
-        from pal.tools.git import _run_git
+        from pal.tools.git import run_git
 
         if not GIT_SYNC_ENABLED:
             return JSONResponse(
                 content={"error": "Git sync not configured. Set GITHUB_ACCESS_TOKEN and PAL_REPO_URL."}, status_code=400
             )
 
-        ok, out = _run_git(["pull", "--rebase", "--autostash"])
+        ok, out = run_git(["pull", "--rebase", "--autostash"])
         return {"status": "ok" if ok else "error", "output": out}
 
     return router
