@@ -260,5 +260,24 @@ def build_instructions() -> str:
 
 
 def build_navigator_instructions() -> str:
-    """Build instructions for the Navigator agent (v1 + wiki-aware retrieval)."""
-    return build_instructions() + WIKI_INSTRUCTIONS
+    """Build instructions for the Navigator agent (v1 + wiki-aware retrieval).
+
+    Excludes Slack usage instructions — Slack posting is handled by the
+    team leader, not the Navigator.
+    """
+    from pal.config import GOOGLE_INTEGRATION_ENABLED
+
+    parts = [BASE_INSTRUCTIONS, EXA_INSTRUCTIONS]
+
+    # Navigator cannot post to Slack — the team leader handles that.
+    parts.append(SLACK_DISABLED_INSTRUCTIONS)
+
+    if GOOGLE_INTEGRATION_ENABLED:
+        parts.append(GMAIL_INSTRUCTIONS)
+        parts.append(CALENDAR_INSTRUCTIONS)
+    else:
+        parts.append(GMAIL_DISABLED_INSTRUCTIONS)
+        parts.append(CALENDAR_DISABLED_INSTRUCTIONS)
+
+    parts.append(WIKI_INSTRUCTIONS)
+    return "".join(parts)

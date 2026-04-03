@@ -25,3 +25,5 @@ venv*
 aienv*
 
 .ipynb_checkpoints
+tmp/
+.claude/

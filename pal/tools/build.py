@@ -44,20 +44,20 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
 
 def build_researcher_tools(knowledge: Knowledge) -> list:
     """Tools for the Researcher agent — web search + ingest to raw/."""
+    ingest_url, ingest_text, read_manifest, _ = create_ingest_tools(RAW_DIR)
     return [
         FileTools(base_dir=PAL_CONTEXT_DIR, enable_delete_file=False),
         MCPTools(url=EXA_MCP_URL),
         create_update_knowledge(knowledge),
-        *create_ingest_tools(RAW_DIR),
+        ingest_url,
+        ingest_text,
+        read_manifest,
     ]
 
 
 def build_compiler_tools(knowledge: Knowledge) -> list:
     """Tools for the Compiler agent — reads raw/, writes wiki/."""
-    # Compiler only needs manifest read/update from ingest tools (not ingest_url/ingest_text)
-    ingest_tools = create_ingest_tools(RAW_DIR)
-    read_manifest = ingest_tools[2]       # read_manifest
-    update_compiled = ingest_tools[3]     # update_manifest_compiled
+    _, _, read_manifest, update_compiled = create_ingest_tools(RAW_DIR)
     return [
         FileTools(base_dir=PAL_CONTEXT_DIR, enable_delete_file=False),
         create_update_knowledge(knowledge),
@@ -69,9 +69,12 @@ def build_compiler_tools(knowledge: Knowledge) -> list:
 
 def build_linter_tools(knowledge: Knowledge) -> list:
     """Tools for the Linter agent — reads wiki/, writes lint reports, web search for gaps."""
+    read_wiki_index, _, read_wiki_state, update_wiki_state = create_wiki_tools(WIKI_DIR)
     return [
         FileTools(base_dir=PAL_CONTEXT_DIR, enable_delete_file=False),
         MCPTools(url=EXA_MCP_URL),
         create_update_knowledge(knowledge),
-        *create_wiki_tools(WIKI_DIR),
+        read_wiki_index,
+        read_wiki_state,
+        update_wiki_state,
     ]

@@ -1,6 +1,6 @@
 [project]
 name = "pal"
-version = "2.0.0"
+version = "1.0.0"
 description = "Personal knowledge agent that learns how you work."
 requires-python = ">=3.12,<4"
 readme = "README.md"

@@ -58,8 +58,7 @@ You lead a team of specialists. Route requests to the right agent:
 
 **Default to Navigator** for anything not clearly research/compile/lint.
 
-When posting to Slack (scheduled tasks, user requests), use your SlackTools directly.
-Read context/voice/slack-message.md before composing Slack messages.\
+When posting to Slack (scheduled tasks, user requests), use your SlackTools directly.\
 """
 
 # ---------------------------------------------------------------------------
