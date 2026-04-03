@@ -2,11 +2,11 @@
 
 ############################################################################
 #
-#    Sync .env to Railway
+#    Sync .env.production to Railway
 #
 #    Usage: ./scripts/railway_env.sh
 #
-#    Reads all variables from .env and sets them on the Railway service.
+#    Reads all variables from .env.production and sets them on the Railway service.
 #    Handles multiline values (PEM keys, etc.) correctly.
 #    Safe to run repeatedly — overwrites existing values.
 #
@@ -24,12 +24,14 @@ if ! command -v railway &> /dev/null; then
     exit 1
 fi
 
-if [[ ! -f .env ]]; then
-    echo "No .env file found. Copy example.env to .env and fill in your values."
+ENV_FILE=".env.production"
+
+if [[ ! -f "$ENV_FILE" ]]; then
+    echo "No $ENV_FILE file found. Copy example.env to $ENV_FILE and fill in your production values."
     exit 1
 fi
 
-echo -e "${BOLD}Syncing .env → Railway service '${SERVICE}'...${NC}"
+echo -e "${BOLD}Syncing ${ENV_FILE} → Railway service '${SERVICE}'...${NC}"
 echo ""
 
 count=0
@@ -67,7 +69,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 ${line}"
         fi
     fi
-done < .env
+done < "$ENV_FILE"
 
 flush_var
 

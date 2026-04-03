@@ -17,7 +17,7 @@ docs
 
 # Ignore .env files
 .env
-.env.local
+.env.production
 .envrc
 
 # ignore virtualenvs

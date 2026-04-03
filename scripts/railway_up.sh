@@ -34,11 +34,11 @@ BANNER
 echo -e "${NC}"
 
 # Load .env if it exists
-if [[ -f .env ]]; then
+if [[ -f .env.production ]]; then
     set -a
-    source .env
+    source .env.production
     set +a
-    echo -e "${DIM}Loaded .env${NC}"
+    echo -e "${DIM}Loaded .env.production${NC}"
 fi
 
 # Preflight

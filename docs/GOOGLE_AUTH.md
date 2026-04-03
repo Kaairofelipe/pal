@@ -60,7 +60,7 @@ GOOGLE_PROJECT_ID="your-google-project-id"
 Run the OAuth script on your local machine (not inside Docker):
 
 ```sh
-set -a; source .env.local; set +a
+set -a; source .env; set +a
 python scripts/google_auth.py
 ```
 
@@ -81,7 +81,7 @@ Gmail and Google Calendar are now configured.
 Google defaults to "Testing" mode, which expires tokens every 7 days. When this happens:
 
 ```sh
-set -a; source .env.local; set +a
+set -a; source .env; set +a
 python scripts/google_auth.py
 docker compose up -d --build
 ```

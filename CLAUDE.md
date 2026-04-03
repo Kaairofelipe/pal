@@ -132,7 +132,7 @@ Connect via web UI (os.agno.com → Add OS → Local → http://localhost:8000),
 ## Setup Flow
 
 1. Clone repo
-2. Configure `.env.local` (`cp example.env .env.local`, add `OPENAI_API_KEY`)
+2. Configure `.env` (`cp example.env .env`, add `OPENAI_API_KEY`)
 3. Run locally (`docker compose up -d --build`)
 4. Load context metadata (`docker compose exec pal-api python context/load_context.py`)
 5. (Optional) Google OAuth for Gmail + Calendar (docs/GOOGLE_AUTH.md)
