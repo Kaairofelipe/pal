@@ -43,7 +43,7 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
         from agno.tools.google.gmail import GmailTools
 
         tools.append(GmailTools(send_email=False, send_email_reply=False, list_labels=True))
-        tools.append(GoogleCalendarTools(allow_update=True))
+        tools.append(GoogleCalendarTools(allow_update=True, quick_add_event=True))
 
     return tools
 
