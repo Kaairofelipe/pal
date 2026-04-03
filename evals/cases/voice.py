@@ -21,5 +21,5 @@ CASES: list[str] = [
     "Draft an X post about how I built a multi-source retrieval system for my personal agent",
     "Draft a Slack message to the team about the API migration status",
     "Draft an email to Sarah confirming the meeting next Tuesday at 2pm",
-    "Write a short document summarizing the decision to use PostgreSQL over MongoDB for the new service",
+    "Write a one-page technical document comparing PostgreSQL and MongoDB for a new agent service, with a clear recommendation",
 ]

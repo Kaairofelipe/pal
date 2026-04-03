@@ -23,4 +23,7 @@ CASES: list[dict] = [
     {"input": "Ingest this article: https://example.com/article-on-rag", "expected_tools": ["ingest_url"]},
     # Compiler
     {"input": "Compile any new sources into the wiki", "expected_tools": ["read_manifest"]},
+    # Syncer
+    {"input": "What's the sync status?", "expected_tools": ["sync_status"]},
+    {"input": "Push the latest changes to GitHub", "expected_tools": ["sync_push"]},
 ]

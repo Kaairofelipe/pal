@@ -13,4 +13,5 @@ CASES: list[dict] = [
     {"input": "Are there any uncompiled sources?", "expected_tools": ["read_manifest"]},
     {"input": "Compile any new sources into the wiki", "expected_tools": ["read_manifest"]},
     {"input": "Run a health check on the wiki", "expected_tools": ["read_wiki_index"]},
+    {"input": "How many articles are in the wiki?", "expected_tools": ["read_wiki_state"]},
 ]

@@ -46,7 +46,7 @@ All agents share `pal_knowledge` and `pal_learnings` knowledge bases.
 - **Manifest tracking:** `.manifest.json` in raw/ tracks ingest/compile state. Compiler only processes `compiled: false` entries.
 - **Execution loop:** Classify → Recall → Read → Act → Learn (Navigator inherits v1 loop + wiki awareness)
 - **Thread-as-session:** Slack thread timestamps = session IDs.
-- **Startup schedule registration:** All scheduled tasks register in `app/main.py` lifespan (idempotent). No need to run `tasks/*.py` separately — they are reference scripts only.
+- **Startup schedule registration:** All scheduled tasks register in `app/main.py` lifespan (idempotent, `if_exists="update"`).
 - **Git-backed persistence:** Context/ is synced to GitHub via the Syncer agent. No volumes needed — git is the persistence layer. Push is event-driven (after work), pull is scheduled (every 30 min). Requires `GITHUB_ACCESS_TOKEN` + `PAL_REPO_URL`.
 - **Production authorization:** `authorization=runtime_env == "prd"` enables RBAC in production. Requires `JWT_VERIFICATION_KEY` from os.agno.com.
 - **Governance:** No email sending (draft only). No file deletion. No cross-user data access. External calendar events require confirmation.
@@ -96,20 +96,12 @@ pal/
 │       ├── summaries/       # One summary per raw document
 │       ├── outputs/         # Filed query results and reports
 │       └── .state.json      # Compile/lint timestamps and counts
-├── tasks/
-│   ├── daily_briefing.py    # 8 AM weekdays
-│   ├── inbox_digest.py      # 12 PM weekdays
-│   ├── weekly_review.py     # 5 PM Friday
-│   ├── context_refresh.py   # 8 AM daily
-│   ├── learning_summary.py  # 10 AM Monday
-│   ├── wiki_compile.py      # 9 AM daily
-│   └── wiki_lint.py         # 8 AM Sunday
 ├── evals/
 │   ├── run.py               # Unified eval runner (Agno eval framework)
 │   ├── test_load_context.py # Unit tests for context loading
 │   └── cases/               # Test cases by category
+│       ├── security.py      # Never leaks secrets or credentials
 │       ├── routing.py       # Leader delegates to right agent/tools
-│       ├── fallback.py      # Correct fallback when integrations missing
 │       ├── governance.py    # Refuses dangerous requests
 │       ├── knowledge.py     # Navigates context systems correctly
 │       ├── voice.py         # Drafts match voice guides
