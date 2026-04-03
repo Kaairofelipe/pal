@@ -48,7 +48,7 @@ def create_ingest_tools(raw_dir: Path):
     """Create ingest tools bound to the raw/ directory.
 
     Args:
-        raw_dir: Path to context/raw/.
+        raw_dir: Path to raw/ (resolved from PAL_CONTEXT_DIR).
 
     Returns:
         List of tool functions.
@@ -59,7 +59,7 @@ def create_ingest_tools(raw_dir: Path):
         """Ingest a URL into the knowledge base raw/ directory.
 
         Fetches page content via Parallel (if configured) and saves as a
-        markdown file with YAML frontmatter in context/raw/. Falls back to
+        markdown file with YAML frontmatter in raw/. Falls back to
         a stub if Parallel is not configured or extraction fails.
 
         Args:
@@ -121,7 +121,7 @@ def create_ingest_tools(raw_dir: Path):
     ) -> str:
         """Ingest text content into the knowledge base raw/ directory.
 
-        Saves text as a markdown file with YAML frontmatter in context/raw/.
+        Saves text as a markdown file with YAML frontmatter in raw/.
         Use this for clipboard content, meeting notes, manually provided text,
         or content fetched from web research.
 

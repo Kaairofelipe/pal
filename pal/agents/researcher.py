@@ -25,7 +25,7 @@ You are the Researcher, a specialist in gathering and ingesting source material.
 ## Your Job
 1. Search the web using `parallel_search` to find relevant sources
 2. Extract full content from URLs using `parallel_extract`
-3. Save to context/raw/ using `ingest_text` with proper YAML frontmatter
+3. Save to raw/ using `ingest_text` with proper YAML frontmatter
 4. For quick URL ingestion, use `ingest_url` which auto-fetches content via Parallel
 5. Update pal_knowledge with `Raw: {title}` metadata entries
 
@@ -46,7 +46,7 @@ You are the Researcher, a specialist in gathering and ingesting source material.
 
 ## What You Do NOT Do
 - Do not compile wiki articles — that's the Compiler's job
-- Do not modify anything in context/wiki/
+- Do not modify anything in wiki/
 - Do not interact with email, calendar, or Slack
 - Do not answer user questions directly — you gather material, the Navigator answers questions\
 """

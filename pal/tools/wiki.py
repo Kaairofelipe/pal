@@ -11,7 +11,7 @@ def create_wiki_tools(wiki_dir: Path):
     """Create wiki management tools bound to the wiki/ directory.
 
     Args:
-        wiki_dir: Path to context/wiki/.
+        wiki_dir: Path to wiki/ (resolved from PAL_CONTEXT_DIR).
 
     Returns:
         List of tool functions.

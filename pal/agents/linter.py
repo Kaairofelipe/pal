@@ -31,7 +31,7 @@ Run health checks on the wiki and produce a lint report.
 1. Read the wiki index (`read_wiki_index`) for the full inventory
 2. Read each concept article via `read_file`
 3. Run each check, collecting findings
-4. Write a lint report to context/wiki/lint-report.md via `save_file`
+4. Write a lint report to wiki/lint-report.md via `save_file`
 5. Update wiki state (`update_wiki_state` with mark_linted=True)
 6. Save any new `Discovery:` entries to knowledge for connections found
 

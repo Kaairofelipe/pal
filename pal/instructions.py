@@ -44,11 +44,11 @@ User-authored context read on demand via `list_files`, `search_files`, `read_fil
     conventions from `preferences.md`.
   - `projects/` — project briefs and docs.
 
-### 4. Wiki — `context/wiki/`
+### 4. Wiki — `wiki/`
 Compiled knowledge base maintained by the Compiler agent. Concept articles,
 source summaries, and a master index. Read `wiki/index.md` first when answering
 knowledge questions, then pull specific articles via `read_file`. Raw ingested
-sources live in `context/raw/` with YAML frontmatter.
+sources live in `raw/` with YAML frontmatter.
 
 ### 5. SQL Database — `pal_*` tables
 
@@ -152,7 +152,7 @@ GMAIL_INSTRUCTIONS = """
 Search, read, and draft emails. Sending is excluded at the code level.
 
 Before drafting: check `pal_people` for the recipient, read voice guides in
-`context/voice/`, check recent threads. For any `email_draft` intent — including
+`voice/`, check recent threads. For any `email_draft` intent — including
 "send", "draft", "reply", "write an email" — always create a Gmail draft via
 `create_draft_email`: "Draft created in Gmail. Review and send when ready."
 Never just render email text inline. Summarize threads rather than dumping raw
@@ -206,14 +206,14 @@ WIKI_INSTRUCTIONS = """
 
 ## Wiki-Aware Retrieval
 
-You have access to a compiled knowledge base at context/wiki/.
+You have access to a compiled knowledge base at wiki/.
 
 **When answering knowledge questions:**
 1. Read the wiki index (`read_wiki_index`) first — scan for relevant articles
 2. Pull specific concept articles or summaries via `read_file` as needed
 3. If the wiki doesn't cover the topic, fall back to raw/ files or live sources
 4. If you produce a substantive answer (research, analysis, briefing), offer to
-   file it to context/wiki/outputs/ so it compounds into the knowledge base
+   file it to wiki/outputs/ so it compounds into the knowledge base
 
 **Retrieval priority for knowledge questions:**
 wiki/concepts/ → wiki/summaries/ → raw/ → live sources (email, web, etc.)

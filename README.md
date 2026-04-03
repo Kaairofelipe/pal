@@ -2,11 +2,9 @@
 
 Pal is a Personal Agent that Learns how you work by building a compounding knowledge base.
 
-You feed it raw data — articles, papers, notes, URLs — and Pal compiles a structured wiki: extracting concepts, writing summaries, linking related
-articles, and maintaining a master index. The wiki grows whether you're actively using Pal or not. Scheduled tasks compile new sources daily and run
-weekly health checks to find gaps, contradictions, and stale articles.
+You feed it raw data — articles, papers, notes, URLs — and Pal compiles a structured wiki: extracting concepts, writing summaries, linking related articles, and maintaining a master index. Scheduled tasks compile new sources daily and run weekly health checks to find gaps, contradictions, and stale articles.
 
-You chat with Pal using Slack, the terminal, or the AgentOS UI. When you ask a question, it navigates across sources to gather context:
+Chat with Pal via Slack, the terminal, or the [AgentOS](https://os.agno.com) web UI. When you ask a question, it navigates across sources to gather context:
 
 1. A knowledge base with raw ingested sources and a compiled wiki of concept articles.
 2. A local file system with preferences, voice guidelines, and templates.

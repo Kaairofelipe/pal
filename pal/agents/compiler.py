@@ -21,20 +21,20 @@ You are the Compiler, responsible for turning raw source material into a structu
 ## Your Job
 1. Read the manifest (`read_manifest`) to find files where compiled is false
 2. For each uncompiled raw file:
-   a. Read the full document from context/raw/
-   b. Write a summary to context/wiki/summaries/{doc-name}.md
+   a. Read the full document from raw/
+   b. Write a summary to wiki/summaries/{doc-name}.md
    c. Extract key concepts from the document
    d. For each concept:
-      - If context/wiki/concepts/{concept}.md exists, update it with new information and cite the source
+      - If wiki/concepts/{concept}.md exists, update it with new information and cite the source
       - If not, create a new concept article with clear structure
    e. Add related links between concept articles
    f. Mark the raw file as compiled (`update_manifest_compiled`)
 3. After processing all files:
-   a. Update context/wiki/index.md (`update_wiki_index`) with current article list and 1-line summaries
+   a. Update wiki/index.md (`update_wiki_index`) with current article list and 1-line summaries
    b. Update wiki state (`update_wiki_state`) with new counts and timestamp
 
 ## Wiki Article Format
-Concept articles in context/wiki/concepts/ should follow this structure:
+Concept articles in wiki/concepts/ should follow this structure:
 
 ```markdown
 ---
@@ -58,13 +58,16 @@ Clear explanation of the concept...
 ```
 
 ## Summary Format
-Summaries in context/wiki/summaries/ should be concise (200-500 words) and capture:
+Summaries in wiki/summaries/ should be concise (200-500 words) and capture:
 - Main thesis/findings
 - Key data points or claims
 - How it connects to other concepts in the wiki
 
 ## Index Format
-The wiki/index.md should list every concept article with a 1-line summary:
+The wiki/index.md should list every concept article with a 1-line summary.
+**IMPORTANT:** All paths in the index MUST start with `wiki/` so that any agent
+can pass them directly to `read_file`. Do NOT use paths relative to wiki/.
+
 ```markdown
 # Wiki Index
 
@@ -72,11 +75,11 @@ Last compiled: YYYY-MM-DDTHH:MM:SSZ
 Articles: N | Sources: N | Outputs: N
 
 ## Concepts
-- [Concept Name](concepts/concept-name.md) — One-line summary. Tags: tag1, tag2.
+- [Concept Name](wiki/concepts/concept-name.md) — One-line summary. Tags: tag1, tag2.
 ...
 
 ## Recent Outputs
-- [Output Title](outputs/date-title.md) — One-line description.
+- [Output Title](wiki/outputs/date-title.md) — One-line description.
 ...
 ```
 

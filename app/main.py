@@ -16,6 +16,8 @@ from agno.os import AgentOS
 
 from app.router import create_router
 from db import get_postgres_db
+from pal.agents import compiler, linter, navigator, researcher, syncer
+from pal.agents.settings import pal_knowledge, pal_learnings
 from pal.config import GIT_SYNC_ENABLED, PAL_REPO_URL, SLACK_SIGNING_SECRET, SLACK_TOKEN
 from pal.team import pal
 
@@ -56,6 +58,8 @@ async def lifespan(app):  # type: ignore[no-untyped-def]
 # ---------------------------------------------------------------------------
 # Create AgentOS
 # ---------------------------------------------------------------------------
+agents: list = [a for a in [navigator, researcher, compiler, linter, syncer] if a is not None]
+
 agent_os = AgentOS(
     name="Pal",
     tracing=True,
@@ -65,6 +69,8 @@ agent_os = AgentOS(
     lifespan=lifespan,
     db=get_postgres_db(),
     teams=[pal],
+    agents=agents,
+    knowledge=[pal_knowledge, pal_learnings],
     interfaces=interfaces,
     config=str(Path(__file__).parent / "config.yaml"),
 )
