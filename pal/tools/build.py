@@ -43,8 +43,19 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
         from agno.tools.google.calendar import GoogleCalendarTools
         from agno.tools.google.gmail import GmailTools
 
-        tools.append(GmailTools(send_email=False, send_email_reply=False, list_labels=True, token_path=str(REPO_ROOT / "token_gmail.json")))
-        tools.append(GoogleCalendarTools(allow_update=True, quick_add_event=True, token_path=str(REPO_ROOT / "token_calendar.json")))
+        tools.append(
+            GmailTools(
+                send_email=False,
+                send_email_reply=False,
+                list_labels=True,
+                token_path=str(REPO_ROOT / "token_gmail.json"),
+            )
+        )
+        tools.append(
+            GoogleCalendarTools(
+                allow_update=True, quick_add_event=True, token_path=str(REPO_ROOT / "token_calendar.json")
+            )
+        )
 
     return tools
 
