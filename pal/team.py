@@ -34,14 +34,11 @@ if SLACK_TOKEN:
 
     leader_tools.append(
         SlackTools(
-            enable_send_message=True,
-            enable_list_channels=True,
-            enable_send_message_thread=True,
-            enable_get_channel_history=False,
             enable_search_workspace=True,
             enable_get_thread=True,
             enable_list_users=True,
             enable_get_user_info=True,
+            enable_get_channel_info=True,
             enable_upload_file=False,
             enable_download_file=False,
         )
