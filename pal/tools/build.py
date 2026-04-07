@@ -12,6 +12,13 @@ from pal.config import (
     GOOGLE_INTEGRATION_ENABLED,
     PAL_CONTEXT_DIR,
 )
+
+# Shared GoogleAuth coordinator — one instance for tools + OAuth callback router
+google_auth_instance = None
+if GOOGLE_INTEGRATION_ENABLED:
+    from agno.tools.google.auth import GoogleAuth
+
+    google_auth_instance = GoogleAuth()
 from pal.tools.git import create_sync_tools
 from pal.tools.ingest import create_ingest_tools
 from pal.tools.knowledge import create_update_knowledge
@@ -38,12 +45,13 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
     _, _, read_manifest, _ = create_ingest_tools(RAW_DIR)
     tools.append(read_manifest)
 
-    if GOOGLE_INTEGRATION_ENABLED:
+    if GOOGLE_INTEGRATION_ENABLED and google_auth_instance:
         from agno.tools.google.calendar import GoogleCalendarTools
         from agno.tools.google.gmail import GmailTools
 
-        tools.append(GmailTools(send_email=False, send_email_reply=False, list_labels=True))
-        tools.append(GoogleCalendarTools(allow_update=True))
+        tools.append(google_auth_instance)
+        tools.append(GmailTools(google_auth=google_auth_instance, store_token_in_db=True, send_email=False, send_email_reply=False, list_labels=True))
+        tools.append(GoogleCalendarTools(google_auth=google_auth_instance, store_token_in_db=True, allow_update=True))
 
     return tools
 

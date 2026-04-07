@@ -18,7 +18,7 @@ from app.router import create_router
 from db import get_postgres_db
 from pal.agents import compiler, linter, navigator, researcher, syncer
 from pal.agents.settings import pal_knowledge, pal_learnings
-from pal.config import GIT_SYNC_ENABLED, PAL_REPO_URL, SLACK_SIGNING_SECRET, SLACK_TOKEN
+from pal.config import GIT_SYNC_ENABLED, GOOGLE_INTEGRATION_ENABLED, PAL_REPO_URL, SLACK_SIGNING_SECRET, SLACK_TOKEN
 from pal.team import pal
 
 # ---------------------------------------------------------------------------
@@ -77,6 +77,13 @@ agent_os = AgentOS(
 
 app = agent_os.get_app()
 app.include_router(create_router(agent_os.settings))
+
+# Google OAuth callback — exchanges auth code for tokens, stores in DB
+if GOOGLE_INTEGRATION_ENABLED:
+    from pal.tools.build import google_auth_instance
+
+    if google_auth_instance:
+        app.include_router(google_auth_instance.get_oauth_router(db=get_postgres_db()))
 
 
 # ---------------------------------------------------------------------------
