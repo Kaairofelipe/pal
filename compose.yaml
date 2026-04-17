@@ -55,9 +55,12 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_PROJECT_ID=${GOOGLE_PROJECT_ID:-}
-      # Slack
+      # Slack — primary bot
       - SLACK_TOKEN=${SLACK_TOKEN:-}
       - SLACK_SIGNING_SECRET=${SLACK_SIGNING_SECRET:-}
+      # Slack — second bot (Mustafa's PAL at /mustafas-pal/slack/events)
+      - MUSTAFAS_PAL_SLACK_TOKEN=${MUSTAFAS_PAL_SLACK_TOKEN:-}
+      - MUSTAFAS_PAL_SIGNING_SECRET=${MUSTAFAS_PAL_SIGNING_SECRET:-}
       # Files
       - PAL_CONTEXT_DIR=/app/context
     depends_on:
