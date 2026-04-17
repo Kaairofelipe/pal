@@ -18,7 +18,15 @@ from app.router import create_router
 from db import get_postgres_db
 from pal.agents import compiler, linter, navigator, researcher, syncer
 from pal.agents.settings import pal_knowledge, pal_learnings
-from pal.config import GIT_SYNC_ENABLED, GOOGLE_INTEGRATION_ENABLED, PAL_REPO_URL, SLACK_SIGNING_SECRET, SLACK_TOKEN
+from pal.config import (
+    GIT_SYNC_ENABLED,
+    GOOGLE_INTEGRATION_ENABLED,
+    MUSTAFAS_PAL_SIGNING_SECRET,
+    MUSTAFAS_PAL_SLACK_TOKEN,
+    PAL_REPO_URL,
+    SLACK_SIGNING_SECRET,
+    SLACK_TOKEN,
+)
 from pal.team import pal
 
 # ---------------------------------------------------------------------------
@@ -40,6 +48,23 @@ if SLACK_TOKEN and SLACK_SIGNING_SECRET:
             streaming=True,
             token=SLACK_TOKEN,
             signing_secret=SLACK_SIGNING_SECRET,
+            resolve_user_identity=True,
+        )
+    )
+
+# Second Slack bot — "Mustafa's PAL". Sits at /mustafas-pal/slack/events so it can
+# run alongside the primary bot on the same AgentOS. Each bot keeps its own Slack
+# app, signing secret, and user scope; both route to the same team.
+if MUSTAFAS_PAL_SLACK_TOKEN and MUSTAFAS_PAL_SIGNING_SECRET:
+    from agno.os.interfaces.slack import Slack
+
+    interfaces.append(
+        Slack(
+            team=pal,
+            prefix="/mustafas-pal/slack",
+            streaming=True,
+            token=MUSTAFAS_PAL_SLACK_TOKEN,
+            signing_secret=MUSTAFAS_PAL_SIGNING_SECRET,
             resolve_user_identity=True,
         )
     )

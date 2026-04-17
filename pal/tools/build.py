@@ -12,6 +12,10 @@ from pal.config import (
     GOOGLE_INTEGRATION_ENABLED,
     PAL_CONTEXT_DIR,
 )
+from pal.tools.git import create_sync_tools
+from pal.tools.ingest import create_ingest_tools
+from pal.tools.knowledge import create_update_knowledge
+from pal.tools.wiki import create_wiki_tools
 
 # Shared GoogleAuth coordinator — one instance for tools + OAuth callback router
 google_auth_instance = None
@@ -19,10 +23,6 @@ if GOOGLE_INTEGRATION_ENABLED:
     from agno.tools.google.auth import GoogleAuth
 
     google_auth_instance = GoogleAuth()
-from pal.tools.git import create_sync_tools
-from pal.tools.ingest import create_ingest_tools
-from pal.tools.knowledge import create_update_knowledge
-from pal.tools.wiki import create_wiki_tools
 
 RAW_DIR = PAL_CONTEXT_DIR / "raw"
 WIKI_DIR = PAL_CONTEXT_DIR / "wiki"
@@ -47,11 +47,35 @@ def build_navigator_tools(knowledge: Knowledge) -> list:
 
     if GOOGLE_INTEGRATION_ENABLED and google_auth_instance:
         from agno.tools.google.calendar import GoogleCalendarTools
+        from agno.tools.google.drive import GoogleDriveTools
         from agno.tools.google.gmail import GmailTools
 
         tools.append(google_auth_instance)
-        tools.append(GmailTools(google_auth=google_auth_instance, store_token_in_db=True, send_email=False, send_email_reply=False, list_labels=True))
-        tools.append(GoogleCalendarTools(google_auth=google_auth_instance, store_token_in_db=True, allow_update=True))
+        tools.append(
+            GmailTools(
+                google_auth=google_auth_instance,
+                store_token_in_db=True,
+                # Composing needs gmail.compose scope — off until explicitly approved by user
+                send_email=False,
+                send_email_reply=False,
+                # Inbox navigation + full-text search (search_emails/get_thread are on by default)
+                list_labels=True,
+                download_attachment=True,
+            )
+        )
+        tools.append(
+            GoogleCalendarTools(
+                google_auth=google_auth_instance,
+                store_token_in_db=True,
+                allow_update=True,
+            )
+        )
+        tools.append(
+            GoogleDriveTools(
+                google_auth=google_auth_instance,
+                store_token_in_db=True,
+            )
+        )
 
     return tools
 

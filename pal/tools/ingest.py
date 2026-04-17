@@ -44,7 +44,9 @@ def _build_frontmatter(title: str, source: str, tags: list[str], doc_type: str) 
     )
 
 
-def _do_ingest_url(raw_dir: Path, url: str, title: str, tags: list[str] | None = None, doc_type: str = "article") -> str:
+def _do_ingest_url(
+    raw_dir: Path, url: str, title: str, tags: list[str] | None = None, doc_type: str = "article"
+) -> str:
     """Core ingest-URL logic (callable directly and via @tool wrapper)."""
     from pal.config import PARALLEL_API_KEY
 
@@ -92,7 +94,12 @@ def _do_ingest_url(raw_dir: Path, url: str, title: str, tags: list[str] | None =
 
 
 def _do_ingest_text(
-    raw_dir: Path, title: str, content: str, source: str = "user", tags: list[str] | None = None, doc_type: str = "notes"
+    raw_dir: Path,
+    title: str,
+    content: str,
+    source: str = "user",
+    tags: list[str] | None = None,
+    doc_type: str = "notes",
 ) -> str:
     """Core ingest-text logic (callable directly and via @tool wrapper)."""
     slug = _slugify(title)
